@@ -4,7 +4,7 @@
 (function(){
   'use strict';
   var H=window.Home,opt={mark:60,size:80,type:'Hanken Grotesk',open:900},HOUR=3600000;
-  var page,hero,title,line,deck,play,lead,sleeve,before,ground,room,grid,cards=[],shown,timer,swapTimer,moveTimer,roomTimer,floats,roomFor,turn=0;
+  var page,hero,title,line,deck,play,lead,sleeve,before,behind,still,ground,room,grid,cards=[],shown,timer,swapTimer,moveTimer,roomTimer,floats,roomFor,turn=0;
   var DRAW={prev:'<path d="M18.500 6v12L9.500 12zM5.500 6h2.200v12H5.500z"/>',next:'<path d="M5.500 6v12l9-6zM16.300 6h2.200v12h-2.200z"/>',play:'<path d="M7.500 5v14l12-7z"/>',pause:'<path d="M6.500 5.500h3.800v13H6.500zM13.700 5.500h3.800v13h-3.800z"/>'};
   function solid(n){return'<svg class="icon solid" viewBox="0 0 24 24" width="34" height="34">'+DRAW[n]+'</svg>'}
   function clock(s){return Math.floor(s/60)+':'+('0'+Math.floor(s%60)).slice(-2)}
@@ -43,7 +43,7 @@
     if(top-low<24){var k=/^#(.)(.)(.)$/.exec(s.ink);c=k?'#'+k[1]+k[1]+k[2]+k[2]+k[3]+k[3]:s.ink;v=[1,3,5].map(function(i){return parseInt(c.slice(i,i+2),16)});top=Math.max.apply(0,v);low=Math.min.apply(0,v);if(top-low<24)v=[120,128,150]}
     return v}
   function backdrop(s,ms){var d=document.createElement('div'),c=hue(s).join(',');d.style.backgroundImage='radial-gradient(1500px 1100px at 82% 34%,rgba('+c+',.26),rgba('+c+',.09) 46%,rgba('+c+',0) 78%)';
-    if(s.song){d.style.backgroundImage='none';if(s.cover){var cover=new Image();cover.onload=function(){if(d.isConnected)d.insertBefore(softCopy(cover,'50% 50%',6,.3),d.firstChild)};cover.src=s.cover}
+    if(s.song){d.style.backgroundImage='none';if(s.cover){var cover=new Image();cover.onload=function(){if(d.isConnected){d.insertBefore(softCopy(cover,'50% 50%',6,.3),d.firstChild);changed()}};cover.src=s.cover}
       d.innerHTML='<div class="fade" style="background:linear-gradient(to right,#08080a 38%,rgba(8,8,10,.55) 66%,rgba(8,8,10,.25)),linear-gradient(to top,#08080a 12%,rgba(8,8,10,0) 60%)"></div>'}
     else d.innerHTML='<div class="huge">'+sign(s,s.app&&s.app.ratio>1.700?680:820,'rgb('+c+')')+'</div><div class="fade" style="background:linear-gradient(to right,#08080a 30%,rgba(8,8,10,0) 74%),linear-gradient(to top,#08080a 14%,rgba(8,8,10,0) 58%)"></div>';
     Motion.dissolve(ground,d,ms)}
@@ -57,7 +57,7 @@
   function set(s,again){if(s.none)return empty();var wide=s.device?427:240,p=s.current&&Playing.now(),fills=p&&p.length;shown=s;
     title.innerHTML=fills?'<span class="dim"></span><div class="window"><span class="played"></span></div>':'<span></span>';[].forEach.call(title.querySelectorAll('span'),function(e){e.textContent=s.song?s.title:s.name});
     dress();sleeve.style.width=wide+'px';lead.style.width=wide+'px';hero.style.left=96+wide+56+'px';hero.style.width=1728-wide-56+'px';seat();
-    line.innerHTML='<span></span><em></em>';line.firstChild.textContent=s.song?s.artist||s.name:s.port||'Last open';line.lastChild.textContent=when(s.at);fill();
+    line.innerHTML='<span></span><em></em>';line.firstChild.textContent=s.song?s.artist||s.name:s.port||'Last open';line.lastChild.textContent=when(s.at);fill();changed();
     if(again)return;H.watch();
     var d=document.createElement('div');d.className='plate';if(s.song&&s.cover)ready(s.cover,function(){if(shown===s)Motion.dissolve(sleeve,sheet(s.cover),380)});
     else{d.style.background=lift(s.plate);d.innerHTML=sign(s,s.device?92:104,'brand')+(s.live&&Platform.sample?'<div class="live-now">Live</div>':'');Motion.dissolve(sleeve,d,300)}
@@ -80,17 +80,31 @@
   function vacate(){turn++;clearTimeout(roomTimer);if(floats){floats.cancel();floats=null}roomFor=null;room.innerHTML=''}
 
   function arrange(how){var r=H.row(),st=H.stage().classList;if(H.resting&&!H.settled)return;
-    st.toggle('lifted',r>0&&!H.resting);st.toggle('lifted2',r>1&&!H.resting);st.toggle('lifted3',r>2&&!H.resting);var c=H.current();st.toggle('player',!!(c&&(c.deck||c.lead))&&!H.resting);
-    Motion.to(page,H.resting?0:-r*grid.pitch,how||'page','y');grid.show()}
+    if(r&&!H.resting)paintStill();st.toggle('lifted',r>0&&!H.resting);still.style.opacity=r&&!H.resting?1:0;var c=H.current();st.toggle('player',!!(c&&(c.deck||c.lead))&&!H.resting);
+    Motion.to(page,0,how||'page','y');if(!how)grid.climb()}
+  /* What was on top stays where it is while the apps climb over it, and falls out of focus, as the picture does in Sfumato. A live blur
+     of all that is too much for a television, so a small soft still of it is painted beforehand, while the remote is quiet, and the
+     two change places. */
+  var stale=true,painting,covers={};
+  function paintStill(){if(!stale||!behind)return;stale=false;still.innerHTML='';still.appendChild(softStill(still,under,behind,'.sleeve i,.sleeve .plate,.sleeve svg,.title span,.line span,.line em,.title-row,.before .plate,.before svg,.before p span,.before p em',5,covers,.42))}
+  // The ground again, as backdrop() lays it, for the still to stand on.
+  function under(x,W,H,glyph){var last=ground.lastChild,s=shown,q=function(e){return+getComputedStyle(e).opacity};x.fillStyle='#08080a';x.fillRect(0,0,W,H);if(!last||!s||s.none)return;
+    function fade(x1,y1,stops){var g=x.createLinearGradient(x1?0:0,x1?0:H,x1?W:0,0);stops.forEach(function(c){g.addColorStop(c[0],'rgba(8,8,10,'+c[1]+')')});x.fillStyle=g;x.fillRect(0,0,W,H)}
+    if(s.song){var c=last.querySelector('canvas');if(c){x.globalAlpha=q(c);x.drawImage(c,W*.38,0,W*.62,H);x.globalAlpha=1}fade(1,0,[[0,1],[.38,1],[.66,.55],[1,.25]]);fade(0,1,[[0,1],[.12,1],[.6,0]]);return}
+    var c0=hue(s).join(','),g=x.createRadialGradient(0,0,0,0,0,1);x.save();x.translate(W*.82,H*.34);x.scale(1500/1920*W,1100/1080*H);[[0,.26],[.46,.09],[.78,0]].forEach(function(c){g.addColorStop(c[0],'rgba('+c0+','+c[1]+')')});x.fillStyle=g;x.fillRect(-2,-2,4,4);x.restore();
+    var m=last.querySelector('.huge svg');if(m){x.globalAlpha=q(m.parentNode);glyph(m);x.globalAlpha=1}fade(1,0,[[0,1],[.3,1],[.74,0]]);fade(0,1,[[0,1],[.14,1],[.58,0]])}
+  function changed(){stale=true;clearTimeout(painting);painting=setTimeout(function(){H.quietly(function(){if(H.name==='listening'&&!H.asleep()&&!H.resting)paintStill()})},900)}
+  function cover(url){if(!url||covers[url])return;var i=new Image();i.onload=function(){covers[url]=i;changed()};i.src=url}
   function turnTo(on){clearTimeout(moveTimer);if(on){furnish(700);return}
     // Coming back, the title and the rows rise into place together.
-    if(H.settled)Motion.still(function(){Motion.to(page,-H.row()*grid.pitch+44,'page','y')});H.settled=false;arrange('arrive');moveTimer=setTimeout(vacate,360)}
+    if(H.settled)Motion.still(function(){Motion.to(page,44,'page','y')});H.settled=false;arrange('arrive');moveTimer=setTimeout(vacate,360)}
   // Fills the row of earlier sources, and puts the newest on top.
   function deal(){var h=history();cards.top=h[0]||NOTHING;var st=H.stage().classList,few=h.length<2;if(few!==st.contains('few')){st.toggle('few',few);H.measure()}st.toggle('fresh',!h.length);
     function app(s){return{id:s.id,name:s.name,plate:s.plate,ink:s.app?s.app.ink:s.ink,like:s.app||undefined,ready:!!(s.app&&s.app.ready),ratio:s.app&&s.app.ratio,optical:s.app&&s.app.optical}}
     cards.forEach(function(c,i){var s=h[i+1],was=c.was;c.off=!s;c.el.parentNode.style.visibility=s?'':'hidden';if(!s)return;c.was=s;c.source=s.device;c.app=app(s);c.resume=s.resume;var p=c.el.nextSibling,name=s.song?s.title:s.name;c.el.setAttribute('aria-label',s.song?s.title+' by '+s.artist:s.name);
       if(!alike(s,was)||!c.el.firstChild){c.el.innerHTML='<span class="plate" style="background:'+lift(s.plate)+'">'+(s.song&&s.cover?'':sign(s,64,'brand'))+'</span>';if(s.song&&s.cover){var f=c.el.firstChild;f.classList.add('covered');f.style.backgroundImage='url("'+s.cover+'")';if(s.app)f.innerHTML='<em>'+sign(s,30,'#fff')+'</em>'}}
       p.innerHTML='<span></span><em></em>';p.firstChild.textContent=name;p.lastChild.textContent=s.song?s.artist:when(s.at)});
+    var had=covers;covers={};h.slice(0,5).forEach(function(s){if(s.cover){if(had[s.cover])covers[s.cover]=had[s.cover];else cover(s.cover)}});changed();
     var t=cards.top;lead.item.off=!!t.none;if(!t.none){lead.item.app=app(t);lead.item.resume=t.resume;lead.item.source=t.device;lead.setAttribute('aria-label',(t.song?'Go back to '+t.title:'Open '+t.name))}
     var p=t.current&&Playing.now(),can=!!(p&&p.canControl);H.items().forEach(function(x){if(x.deck)x.off=!can});st.toggle('plays',can);var c=H.current();if(c&&c.off&&(c.deck||c.recent))H.focus(lead.item.off?H.directions.listening.first:lead.item)}
 
@@ -101,11 +115,11 @@
      'Behind it':[['huge mark',.1,0,.4,.01,'huge'],['cover',.6,0,1,.01,'cover'],['open ms',900,300,2400,50,function(x){opt.open=x;H.css('open',x+'ms')}]],
      'Tiles':[['app size',60,40,80,1,function(x){opt.mark=x}],['corners',20,0,50,1,'radius','px']]},
     start:function(){
-      shown=null;floats=roomFor=null;cards=[];
+      shown=null;floats=roomFor=null;cards=[];stale=true;covers={};
       ground=H.el('ground fill');H.el('time',H.time);var status=H.el('status');
-      page=H.el('page','<div class="top"><button class="lead"><div class="sleeve"></div></button><div class="hero"><div class="title"></div><div class="line"></div><div class="deck"></div></div></div><div class="past"><div class="band title-row">Before that'+(Platform.sample?'<small>Sample history</small>':'')+'</div><div class="band before"></div></div>');
+      page=H.el('page','<div class="behind"><div class="top"><button class="lead"><div class="sleeve"></div></button><div class="hero"><div class="title"></div><div class="line"></div><div class="deck"></div></div></div><div class="past"><div class="band title-row">Before that'+(Platform.sample?'<small>Sample history</small>':'')+'</div><div class="band before"></div></div></div>');still=H.el('still fill');
       function get(s){return page.querySelector(s)}
-      sleeve=get('.sleeve');hero=get('.hero');title=get('.title');line=get('.line');deck=get('.deck');before=get('.before');
+      sleeve=get('.sleeve');hero=get('.hero');title=get('.title');line=get('.line');deck=get('.deck');before=get('.before');behind=get('.behind');
       function add(parent,name,html,info){var b=document.createElement('button');b.setAttribute('aria-label',name);b.innerHTML=html;parent.appendChild(b);return H.add(b,info)}
       room=H.el('room fill');var first=['Inputs','Settings'].map(function(n){return add(status,n,H.icon(n,30),{grow:1.12})})[0];H.playingLine(status,first);
       lead=get('.lead');lead.item=H.add(lead,{lead:true,quick:true,grow:1.03,app:{id:'',name:''}});
@@ -113,20 +127,18 @@
       play=(this.play=add(deck,'Play or pause',solid('pause'),{deck:true,grow:1.12,ok:Playing.toggle})).el;
       add(deck,'Next',solid('next'),{deck:true,grow:1.12,ok:function(){Playing.skip(1)}});
       for(var i=0;i<4;i++){var r=H.el('recent','',before),c=add(r,'',''  ,{recent:true,quick:true});r.appendChild(document.createElement('p'));cards.push(c)}
-      grid=H.grid({parent:page,columns:6,left:96,width:1728,top:function(){return 856},height:function(){return 140},gap:function(){return 28},above:5,
+      grid=H.grid({climbs:true,columns:6,left:96,width:1728,top:function(){return 856},height:function(){return 140},gap:function(){return 28},
         face:function(a){return'<span class="quiet">'+mark(a,opt.mark,'#fff')+'</span><span class="lit" style="background:'+lift(a.plate)+'">'+mark(a,opt.mark,'brand')+'</span>'}});
       deal();timer=setInterval(function(){if(H.asleep())return;if(H.resting){if(Math.floor(Date.now()/1000)%5===0)dim()}else fill()},1000);
       // The letters are measured, so measure again once the real font arrives.
       if(document.fonts)document.fonts.ready.then(function(){if(shown&&H.name==='listening')set(shown,true)})},
-    stop:function(){clearInterval(timer);clearTimeout(swapTimer);clearTimeout(moveTimer);clearTimeout(roomTimer);if(floats)floats.cancel();floats=null},
+    stop:function(){clearInterval(timer);clearTimeout(swapTimer);clearTimeout(moveTimer);clearTimeout(roomTimer);clearTimeout(painting);covers={};if(floats)floats.cancel();floats=null},
     // Moving about never changes what is on top. Only something starting, stopping or being opened does.
     focus:function(){if(!shown)set(cards.top);arrange()},
     // Up from the row goes to the thing itself, where OK picks it up again.
     key:function(k,dir){var i=H.current();if(dir==='Up'&&i.recent&&!lead.item.off){H.focus(lead.item);return true}return false},
     playingShown:function(p){return!!(shown&&shown.current&&Playing.same(shown,p))},
     playing:function(){var was=cards.top;deal();if(H.resting){if(!alike(was,cards.top)||!!(roomFor)!==!!(cards.top.song&&cards.top.cover))furnish(1800);else{roomFor=roomFor&&cards.top;dim()}return}show(cards.top);fill();H.trackLine()},
-    // The page only ever moves up and down.
-    lift:function(){return-H.row()*grid.pitch},
     // The live picture of a device can sit at the top, among the ones before, or on its tile with the apps.
     window:function(){if(Platform.sample||H.row()||!shown)return null;var c=H.current(),l=[];if(shown.device)l.push({id:shown.id,el:sleeve,live:shown.live,chosen:c===lead.item});
       cards.forEach(function(x){if(!x.off&&x.was&&x.was.device)l.push({id:x.was.id,el:x.el,live:x.was.live,chosen:c===x})});return H.spot(l.concat(H.devicePlaces()))},

@@ -28,7 +28,7 @@
   function hung(changed){if(!changed)return;if(H.name==='album'){invite();if(!document.hidden||own())H.rechoose()}}
   // The list as it is now. If the helper does not answer, twice, its photos step aside until it does.
   function look(){if(!P.base())return;if(busy){again=true;return}busy=true;clearTimeout(retry);
-    ask('GET','list').then(function(x){tries=0;hung(P.set(x.photos))},function(){if(++tries===2)hung(P.away());retry=setTimeout(look,tries<3?1500:30000)}).then(function(){busy=false;if(again){again=false;look()}})}
+    ask('GET','list').then(function(x){if(!Array.isArray(x.photos))throw Error('no list');return x}).then(function(x){tries=0;hung(P.set(x.photos))},function(){if(++tries===2)hung(P.away());retry=setTimeout(look,tries<3?1500:30000)}).then(function(){busy=false;if(again){again=false;look()}})}
   document.addEventListener('visibilitychange',function(){if(!document.hidden)look();else shut()});
 
   /* The screen with the code. The helper opens its door when this appears, and closes it when this goes or falls silent. */

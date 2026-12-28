@@ -15,7 +15,12 @@
 .listening .status button{margin-left:22px}
 .listening .status .focus,.listening .deck .focus{opacity:1;background:#fff;color:#0c0c0e}
 .listening .page{top:0;left:0;width:1920px;height:0;will-change:transform}
-.listening .page>*,.listening .top>*,.listening .past>*{position:absolute}.listening .top,.listening .past{top:0;left:0;transition:opacity 200ms}
+/* The clock and the icons never move. The song and what came before stay in place too: and a soft
+   still of the whole view (.still) comes up over them while the apps are there. It changes with the row, not after it. */
+.listening .behind,.listening .top,.listening .past,.listening .top>*,.listening .past>*{position:absolute}.listening .behind,.listening .top,.listening .past{top:0;left:0}
+.listening.lifted .behind{pointer-events:none}
+.listening .time,.listening .status{z-index:1}
+.listening .still{opacity:0;will-change:opacity;transition:opacity 560ms cubic-bezier(.35,0,.3,1);pointer-events:none}.listening .still canvas{position:absolute;top:0;left:0;width:100%;height:100%}
 /* Two distances only, measured between what can be seen: 72 between the clock, the lead, what came before and the apps;
    28 between a heading, its tiles and their names. */
 /* What it was on: a cover, a live window for a connected device, or the app's own tile. */
@@ -59,10 +64,8 @@
 .listening .tile.focus::after,.listening .lead.focus::after,.listening .recent .focus::after{display:block}
 .listening .tile.source::after{display:none}
 .listening .recent .focus{z-index:2}
-.listening.lifted .time,.listening.lifted .status{opacity:0}
-.listening.lifted3 .past,.listening.lifted:not(.few) .top,.listening.lifted2 .top{opacity:0}
 /* Left alone, everything goes and the room takes over. */
-.listening.resting .page,.listening.resting .time,.listening.resting .status,.listening.resting .ground{opacity:0;pointer-events:none;transition:opacity 420ms ease-in-out}
+.listening.resting .page,.listening.resting .still,.listening.resting .time,.listening.resting .status,.listening.resting .ground{opacity:0;pointer-events:none;transition:opacity 420ms ease-in-out}
 .listening .page{transition:opacity 260ms ease-out}.listening .ground{transition:opacity 300ms ease-out}
 .listening .room{z-index:3;opacity:0;pointer-events:none;transition:opacity 260ms ease-out;background:#050608}
 .listening.resting .room{opacity:1;transition:opacity var(--open) ease-in-out 260ms}

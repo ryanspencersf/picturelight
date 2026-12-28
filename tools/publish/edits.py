@@ -2,8 +2,8 @@
 
 # Chrome on Linux as well as on a Mac, and room for a slower computer.
 # A picture for the readme never asks where this computer is.
-put('checks/picture.js', """c.page('try{localStorage.setItem("theme",'+JSON.stringify(theme)+')}catch(e){};'""",
-    """c.page('try{localStorage.setItem("theme",'+JSON.stringify(theme)+');localStorage.setItem("gallery-home-place",'+JSON.stringify(JSON.stringify(process.env.PLACE||'Yosemite Valley'))+')}catch(e){};'""")
+put('checks/picture.js', "'+JSON.stringify(theme)+')}catch(e){};'",
+    "'+JSON.stringify(theme)+');localStorage.setItem(\"gallery-home-place\",'+JSON.stringify(JSON.stringify(process.env.PLACE||'Yosemite Valley'))+')}catch(e){};'")
 # Guides are read by people too, so their words are checked. Code in them is not.
 put('checks/words.js', r"/\.(js|html)$/.test(p)", r"/\.(js|html|md)$/.test(p)")
 put('checks/words.js', "{const s=fs.readFileSync(f,'utf8'),out=[];", "{let s=fs.readFileSync(f,'utf8');if(f.endsWith('.md'))s=s.replace(/```[\\s\\S]*?```/g,m=>m.replace(/[^\\n]/g,' ')).replace(/`[^`]{0,300}`|\\]\\([^)\\n]*\\)/g,m=>'N'+m.replace(/[^\\n]/g,''));const out=[];")

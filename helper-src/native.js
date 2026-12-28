@@ -1448,6 +1448,13 @@ function checkSaver() {
     }, function () {});
   });
 }
+// Whose turn it is. The power status names this very request as something in progress,
+// and can arrive before it, so "settled" must not be asked for here: that let LG's clock
+// in by chance. When busy, nobody goes on now, and the TV asks again.
+function saverTurn(now) {
+  if (now.off || now.sleeping || now.state !== 'Active') return 'lg';
+  return now.busy ? 'nobody' : 'ours';
+}
 // Opens the gallery as the screensaver. After an update, or when memory is short, the
 // TV can refuse an app it thinks is still there: close what is left of it, then again.
 function openSaver(done, again) {
@@ -1517,8 +1524,20 @@ function watchScreenSaver() {
       if (saverWatch !== watch) return;
       if (!p || p.returnValue === false) return lost('refused');
       if (p.timestamp === undefined) return;
-      if (p.state !== 'Active' || !warmAllowed() || visitingLG) return answer(p.timestamp, true);
-      if (launching) return answer(p.timestamp, false);
+      var turn = saverTurn({
+        state: p.state,
+        off: stopping || stopRequested || !homeControl.enabled(),
+        sleeping: resumeWaitingForActive,
+        busy: !ready || visitingLG || launching
+      });
+      if (turn !== 'ours') {
+        log({
+          event: 'gallery-saver-turn',
+          turn: turn,
+          state: p.state
+        });
+        return answer(p.timestamp, turn === 'lg');
+      }
       var settled = false,
         timer = setTimeout(function () {
           opened(false);
