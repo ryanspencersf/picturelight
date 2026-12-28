@@ -17,7 +17,7 @@ var Settings=(function(){
     '#settings .tick{margin-left:auto;width:30px;height:30px;border-radius:9px;border:2px solid currentColor;opacity:.5;display:flex;align-items:center;justify-content:center}#settings .yes .tick{opacity:1;background:currentColor}#settings .yes .tick svg{color:#101113}#settings .yes.f .tick svg{color:#fff}#settings .tick svg{display:none}#settings .yes .tick svg{display:block}'+
     '#settings p{margin:14px 24px 0;font-size:24px;line-height:32px;opacity:.6}';
   css+='.setting .now,.setting .controls,.setting .when,.setting .tools,.setting .time,.setting .status{opacity:0!important}.setting:not(.setting-apps) .grid,.setting .page{opacity:0!important}';
-  css+='#settings .read{padding:0 24px;margin-bottom:22px}#settings .read b{display:block;font-weight:400;font-size:28px;line-height:36px}#settings .read small{display:block;font-size:22px;line-height:29px;opacity:.62}';
+  css+='#settings .read{width:860px;padding:0 24px;margin-bottom:20px}#settings .read b{display:block;font-weight:400;font-size:28px;line-height:36px}#settings .read small{display:block;font-size:22px;line-height:29px;opacity:.62}';
   css+='#settings .typed{height:64px;padding:0 24px;font-size:46px;line-height:60px;font-weight:500;white-space:pre}#settings .typed i{display:inline-block;width:3px;height:44px;margin:0 0 -6px 5px;background:currentColor;opacity:.7}'+
     '#settings .keys{display:flex;flex-wrap:wrap;width:640px;margin:10px 0 18px}#settings .keys div{width:86px;height:58px;margin:0 5px 6px 0;border-radius:var(--radius,20px);display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(255,255,255,.07)}#settings .keys div.f{background:#fff}#settings .keys svg{fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}#settings .r b{font-weight:400}';
   var ARROW='<svg width="16" height="26" viewBox="0 0 16 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="',TICK='<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.500l4 4 8-9"/></svg>';
@@ -44,13 +44,13 @@ var Settings=(function(){
     areas.push({name:'TV settings',rows:[{label:'Open LG settings',line:'Picture, sound, network',ok:function(){close();Platform.settings()}}]});
     // What Home is built on, and whose it is. Only to be read.
     areas.push({name:'Credits',rows:[],read:[
-      ['Weather','Open-Meteo and MET Norway, both CC BY 4.0'],
+      ['Weather','Data by Open-Meteo.com, or based on data from MET Norway, both CC BY 4.0'],
       ['Finding your town','Open-Meteo with place names from GeoNames, CC BY 4.0, and GeoJS'],
       ['Stars and planets','Yale Bright Star Catalogue, NASA JPL'],
-      ['Hills and mountains','Copernicus heights through Open-Meteo, and Mapzen Terrain Tiles'],
+      ['Hills and mountains','Copernicus DEM GLO-90 through Open-Meteo. Mapzen Terrain Tiles: 3DEP, GMTED2010 and SRTM courtesy of the U.S. Geological Survey, ETOPO1 from NOAA'],
       ['Pictures','From Wikimedia Commons, each named when it is shown'],
       ['Typefaces','Geist, Newsreader, Hanken Grotesk and Instrument Serif, SIL Open Font License'],
-      ['The Home button','Built on Clean Your TV by Razdva122'],
+      ['The Home button','Built on Clean Your TV by Razdva122, MIT License, copyright 2026 Gathin and OmkarK97'],
       ['App names and logos','Belong to their owners, who have not endorsed this']]})}
   // The person's own town, and the way to change it.
   function town(){var t=Town.own();var near=t&&(t.how==='line'||t.how==='clock');return(t?[{label:(near?'Near ':'')+t.name,line:t.how==='line'?'Going by your internet connection':t.how==='clock'?'Going by the time on this TV':t.region,on:function(){return Weather.place()===t},ok:function(){Tune.set('place',t.name)}}]:[]).concat([{label:near?'Choose your exact town':t?'Change your town':'Find your town',line:t?'It stays on this device':'So the light is your own',ok:type}])}

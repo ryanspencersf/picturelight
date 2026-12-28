@@ -25,7 +25,7 @@ var SkyPaint=(function(){
     var lo=.64-cover*.41,span=.2+cover*.1;for(j=0;j<H;j++){var edge=255*(1-ease(.72,1,j/H));for(i=0;i<W;i++){var p=j*W+i,s=(sum[p]/.985-lo)/span;s=s<0?0:s>1?1:s;d[p*4]=d[p*4+1]=d[p*4+2]=255;d[p*4+3]=s*s*(3-2*s)*edge}}
     x.putImageData(im,0,0);return clouds[key]=c}
   // The same sheet twice over, side by side, so it can slide by without a join.
-  function doubled(tile){var c=document.createElement('canvas');c.width=tile.width*2;c.height=tile.height;var x=c.getContext('2d');x.drawImage(tile,0,0);x.drawImage(tile,tile.width,0);return c}
+  function doubled(tile){var c=document.createElement('canvas');c.width=tile.width*2;c.height=tile.height;var x=c.getContext('2d');x.drawImage(tile,0,0);x.drawImage(tile,tile.width,0);tile.width=tile.height=0;return c}
   function tinted(src,top,low){var c=document.createElement('canvas');c.width=src.width;c.height=src.height;var x=c.getContext('2d');x.drawImage(src,0,0);x.globalCompositeOperation='source-in';var g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,top);g.addColorStop(1,low);x.fillStyle=g;x.fillRect(0,0,c.width,c.height);return c}
   // Galactic to equatorial, from an earlier project of the author (js/milky.js).
   function galaxy(l,b){var dl=122.93192*D-l,sG=Math.sin(27.12825*D),cG=Math.cos(27.12825*D),sb=Math.sin(b),cb=Math.cos(b),dec=Math.asin(sb*sG+cb*cG*Math.cos(dl));return[((192.85948+Math.atan2(cb*Math.sin(dl),sb*cG-cb*sG*Math.cos(dl))/D)%360+360)%360,dec/D]}
@@ -95,7 +95,7 @@ var SkyPaint=(function(){
       if(sun<-7){lit=mix(night0,hex('#8a93a6'),.25*moonlight);low=col[2]}
       // Under a ceiling what shows is the darker belly of the cloud, softly, and it thins into the light along the horizon.
       if(deck>.02){var belly=mix(col[0],hex(sun<-7?'#05070b':'#39434e'),.5);lit=mix(lit,belly,deck);low=mix(low,mix(col[1],belly,.45),deck);cover=cover+(.52-cover)*deck}
-      var tile=tinted(cloud(cover),css(lit),css(low)),wide=Math.max(2300,W),shift=o.at!==undefined?o.at*wide:((m.ms/60000*2.2-o.look*14)%wide+wide)%wide,ch=Yh-T-40,much=wisp?.22*ease(-4,6,sun):(.4+.5*Math.min(1,cover))*(1-deck*(o.kind==='snow'?.62:wet?.34:.48));var twice=doubled(tile);if(o.air)o.drift={sheet:twice,wide:wide,at:shift/wide,top:T-2,high:ch,much:much,pace:wet?9:3.200};else{x.globalAlpha=much;x.imageSmoothingQuality='high';x.drawImage(twice,shift/wide*tile.width,0,W/wide*tile.width,tile.height,L,T-2,W,ch);x.globalAlpha=1}}
+      var tile=tinted(cloud(cover),css(lit),css(low)),wide=Math.max(2300,W),shift=o.at!==undefined?o.at*wide:((m.ms/60000*2.2-o.look*14)%wide+wide)%wide,ch=Yh-T-40,much=wisp?.22*ease(-4,6,sun):(.4+.5*Math.min(1,cover))*(1-deck*(o.kind==='snow'?.62:wet?.34:.48));var tw=tile.width,th=tile.height,twice=doubled(tile);if(o.air)o.drift={sheet:twice,wide:wide,at:shift/wide,top:T-2,high:ch,much:much,pace:wet?9:3.200};else{x.globalAlpha=much;x.imageSmoothingQuality='high';x.drawImage(twice,shift/wide*tw,0,W/wide*tw,th,L,T-2,W,ch);x.globalAlpha=1;twice.width=twice.height=0}}
 
     // A crown: one body, and a dozen smaller tufts around its top, no two alike, so its outline is leaves and not a curve.
     function plant(px,py,z,k){x.beginPath();x.ellipse(px,py-z*.2,z*1.050,z*.62,0,0,7);x.ellipse(px+z*.75,py-z*.05,z*.7,z*.45,0,0,7);
@@ -163,11 +163,13 @@ var SkyPaint=(function(){
       // The town, once it is dark.
       if(layer===2&&night>.05&&here.town!==0)for(var i=0;i<150;i++){var la=Math.floor(rand(i*5.3)*360),dd=((la-o.look+540)%360)-180;if(Math.abs(dd)>62||Sky.wet(la))continue;var ls=spot(0,la+rand(i*2.9)),ly=Yh-Sky.ridge(2,la)*o.hills*S*D+14+Math.pow(rand(i*8.8),1.500)*62;x.fillStyle='rgba(255,'+Math.round(190+rand(i)*50)+',130,'+(night*(.25+.6*rand(i*4.4))*(o.kind==='fog'?.4:1))+')';x.beginPath();x.arc(ls[0],ly,.8+rand(i*6.1)*1.100,0,7);x.fill()}});
     // Fog that can move: a low bank of it along the ridges, thin at every edge.
-    if(o.air&&o.kind==='fog'){var bank=tinted(cloud(.8),css(veil),css(veil)),two=doubled(bank),tx=two.getContext('2d');tx.globalCompositeOperation='destination-in';g=tx.createLinearGradient(0,0,0,bank.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'#000');tx.fillStyle=g;tx.fillRect(0,0,two.width,two.height);
+    if(o.air&&o.kind==='fog'){var bank=tinted(cloud(.8),css(veil),css(veil)),two=doubled(bank),tx=two.getContext('2d');tx.globalCompositeOperation='destination-in';g=tx.createLinearGradient(0,0,0,two.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'#000');tx.fillStyle=g;tx.fillRect(0,0,two.width,two.height);
       var broad=Math.max(2300,W);o.drift={sheet:two,wide:broad,at:o.at||0,top:Yh-330,high:480,much:.5*weight,pace:5}}
     // The foot of the land falls quiet, so the apps need nothing behind them.
     g=x.createLinearGradient(0,Yh+10,0,o.height);g.addColorStop(0,css(mix(land,hex('#04060a'),.5),0));g.addColorStop(1,css(mix(land,hex('#04060a'),.72),.92));x.fillStyle=g;x.fillRect(L,Yh,W,H);
     // Grain as fine as the screen itself.
     x.setTransform(1,0,0,1,0,0);x.fillStyle=noiseTile(x);x.fillRect(0,0,canvas.width,canvas.height);x.setTransform(q,0,0,q,o.bleed.x*q,o.bleed.y*q)}
-  return{paint:paint,held:function(){return Object.keys(clouds).length}}
+  return{paint:paint,held:function(){return Object.keys(clouds).length},
+    // When nobody is under this sky any more.
+    clear:function(){Object.keys(clouds).forEach(function(k){clouds[k].width=clouds[k].height=0});clouds={};kept=[]}}
 })();

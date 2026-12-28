@@ -133,7 +133,7 @@
 
   /* Pictures. The next one comes from the shared collection. A small version shows first and the full one
      takes its place once it has loaded, and only one full picture is ever on its way. */
-  var seen=[],at=-1,showing=null,full=null;
+  var went=0,seen=[],at=-1,showing=null,full=null;
   function sharp(){var w=1920*(H.scale||1)*(window.devicePixelRatio||1);return w>2300?3840:w>1400?1920:1280}
   function fetchPicture(url,done,failed){var i=new Image();i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(ready,ready)};function ready(){done(i)}i.onerror=failed;i.src=url;return i}
   H.show=function(step,quick){
@@ -145,7 +145,8 @@
     fetchPicture(pictureAt(art,960),function(small){misses=0;if(load!==loads||theme!==def)return;art.ratio=small.naturalWidth/small.naturalHeight;
       var layer=def.picture(art,small,function(ms){return quick?Math.min(700,ms):ms});
       if(pictureAt(art,sharp())===small.src)return;
-      full=fetchPicture(pictureAt(art,sharp()),function(big){full=null;sharpen(layer,big)},function(){})},gone);
+      // Just after a change of theme the small one serves a little longer, until what was there before has been let go.
+      setTimeout(function(){if(load!==loads||theme!==def||!layer.isConnected)return;full=fetchPicture(pictureAt(art,sharp()),function(big){full=null;sharpen(layer,big)},function(){})},Math.max(0,2000-(Date.now()-went)))},gone);
     H.schedule()};
   /* The full picture takes the small one's place only while the remote is quiet. What was decoded is not kept for long, so it is decoded
      again first, out of the way, and put up at once: otherwise the television would have to do it in the middle of a frame. */
@@ -216,7 +217,11 @@
     if(back){if(over&&current.cell)return Platform.back&&Platform.back();H.rest(true,true)}});
   document.addEventListener('keyup',function(e){if(e.key==='Enter')release()});
   window.addEventListener('blur',letGo);
-  document.addEventListener('mousemove',function(e){if(e.target.closest&&!e.target.closest('#dials')&&Math.abs(e.movementX)+Math.abs(e.movementY)>6){if(!H.resting)H.wake();else if(Date.now()-since>1000&&!touch)H.rest(false)}});
+  /* A remote that points always trembles in the hand, and drops when the arm does. So only a real sweep of it counts as asking
+     for the apps: a sixth of the screen from where it was half a second ago. Someone who chose the picture keeps it until they click,
+     turn the wheel or press a key. */
+  var trail=[];H.waved=function(e){var n=Date.now(),a;trail=trail.filter(function(t){return n-t[2]<500});trail.push([e.clientX,e.clientY,n]);a=trail[0];var far=Math.sqrt(Math.pow(e.clientX-a[0],2)+Math.pow(e.clientY-a[1],2))>320*(H.scale||1);if(far)trail=[];return far};
+  document.addEventListener('mousemove',function(e){if(e.target.closest&&!e.target.closest('#dials')&&Math.abs(e.movementX)+Math.abs(e.movementY)>6){if(!H.resting)H.wake();else if(!H.browsing&&Date.now()-since>1000&&!touch&&H.waved(e))H.rest(false)}});
 
   /* Touch: a swipe is an arrow, a tap chooses, a held finger opens the menu. */
   var touch=false,start=null,frame=document.getElementById('frame');
@@ -272,7 +277,8 @@
     // Pictures seen in one theme are only gone back to in another that shows them too.
     if(def.picture&&seen.some(function(a){return!Collection.keeps(a)})){var kept=seen[at];seen=seen.filter(Collection.keeps);at=seen.indexOf(kept)}
     items=[];current=null;grid=null;H.resting=false;H.settled=false;mode='';
-    stage.className=name;stage.innerHTML='';document.title=def.name;
+    // The old theme lets go of everything before the new one asks for anything.
+    Motion.release(stage);went=Date.now();stage.className=name;stage.innerHTML='';document.title=def.name;
     menu=H.el('');menu.id='menu';H.el('').id='note';H.el('fill').id='launch';H.el('').id='launch-mark';
     def.start(stage);
     if(H.onchange)H.onchange(name,def);

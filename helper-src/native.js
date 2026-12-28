@@ -1246,21 +1246,33 @@ function listLoadedPages(done) {
 // behind Home. Then Home steps aside, unless that app is only what it was opened
 // over, the TV is still waking, or the viewer has just pressed Home.
 var homeOver = null,
-  wokeAt = monotonic();
+  wokeAt = monotonic(),
+  madeWay = null,
+  shownBefore = null;
 function stepsAside(state) {
   if (state.titles.indexOf('opening:' + state.id) !== -1) return 'opened';
   if (!state.titles.some(function (title) {
     return title === 'up' || title === 'saver' || title === 'awake';
   })) return null;
-  if (state.id === state.homeOver || state.sinceWake < 20000 || state.pressedAgain || state.sinceHome !== null && state.sinceHome < 1200) return null;
+  // LG's Home shows first when the TV wakes. An input after that was chosen, or its device woke the TV.
+  var input = state.afterStock && /^com\.webos\.app\.hdmi[1-4]$/.test(state.id);
+  if (state.id === state.homeOver && !input || state.sinceWake < 20000 && !input || state.pressedAgain || state.sinceHome !== null && state.sinceHome < 1200) return null;
   return 'other';
 }
-function handOver(id) {
+function handOver(id, afterStock) {
   var press = homeSequence,
-    sinceHome = lastHomeAt === null ? null : monotonic() - lastHomeAt;
-  setTimeout(function () {
+    since = monotonic(),
+    sinceHome = lastHomeAt === null ? null : since - lastHomeAt;
+  function look() {
     listLoadedPages(function (pages) {
       if (!Array.isArray(pages) || lastForeground !== id) return;
+      // Home still loading has no name yet, and would come up over this app when it is done.
+      if (monotonic() - since < 15000 && pages.some(function (page) {
+        return page.id === 'com.local.galleryhome' && !/^(up|saver|awake|hidden|opening:.*)$/.test(page.title);
+      })) {
+        setTimeout(look, 500);
+        return;
+      }
       var how = stepsAside({
         id: id,
         titles: pages.filter(function (page) {
@@ -1269,6 +1281,7 @@ function handOver(id) {
           return page.title;
         }),
         homeOver: homeOver,
+        afterStock: afterStock,
         sinceWake: monotonic() - wokeAt,
         sinceHome: sinceHome,
         pressedAgain: press !== homeSequence
@@ -1278,6 +1291,10 @@ function handOver(id) {
         event: 'gallery-steps-aside',
         id: id
       });
+      madeWay = {
+        id: id,
+        at: monotonic()
+      };
       service.call('luna://com.webos.applicationManager/launch', {
         id: 'com.local.galleryhome',
         params: {
@@ -1286,7 +1303,8 @@ function handOver(id) {
         }
       }, function () {});
     });
-  }, 350);
+  }
+  setTimeout(look, 350);
 }
 // The Helper's own bus identity is refused this list; the public tool is not.
 function listRunningApps(done) {
@@ -1431,7 +1449,8 @@ function saverMissed() {
 }
 // The page says in its title that its picture is up. If it never does, close it and
 // let the TV's own screensaver have the next turn, so nothing still is left on the panel.
-function checkSaver() {
+// Looked at early as well: someone may end it before the last look, and it was up all the same.
+function checkSaver(last) {
   listLoadedPages(function (pages) {
     if (!Array.isArray(pages) || pages.some(function (page) {
       return page.id === 'com.local.galleryhome' && /^(saver$|up$|awake$|opening:)/.test(page.title);
@@ -1439,6 +1458,9 @@ function checkSaver() {
       if (Array.isArray(pages)) saverMisses = 0;
       return;
     }
+    if (!last) return setTimeout(function () {
+      checkSaver(true);
+    }, 3500);
     saverMisses++;
     log({
       event: 'gallery-saver-unseen'
@@ -1450,7 +1472,8 @@ function checkSaver() {
 }
 // Whose turn it is. The power status names this very request as something in progress,
 // and can arrive before it, so "settled" must not be asked for here: that let LG's clock
-// in by chance. When busy, nobody goes on now, and the TV asks again.
+// in by chance. When busy, or stopping for an update, nobody goes on now, and the TV asks
+// again in two minutes. If nobody is here to answer by then, LG's comes on by itself.
 function saverTurn(now) {
   if (now.off || now.sleeping || now.state !== 'Active') return 'lg';
   return now.busy ? 'nobody' : 'ours';
@@ -1526,9 +1549,9 @@ function watchScreenSaver() {
       if (p.timestamp === undefined) return;
       var turn = saverTurn({
         state: p.state,
-        off: stopping || stopRequested || !homeControl.enabled(),
+        off: !homeControl.enabled(),
         sleeping: resumeWaitingForActive,
-        busy: !ready || visitingLG || launching
+        busy: stopping || stopRequested || !ready || visitingLG || launching
       });
       if (turn !== 'ours') {
         log({
@@ -1543,7 +1566,9 @@ function watchScreenSaver() {
           opened(false);
         }, 1500);
       function opened(ok) {
-        if (ok) setTimeout(checkSaver, 5000);
+        if (ok) setTimeout(function () {
+          checkSaver(false);
+        }, 1500);
         if (settled) return;
         settled = true;
         clearTimeout(timer);
@@ -2426,7 +2451,16 @@ function checkIrRetry(guard) {
   }
   if (screenWatch && screenWatch.homePopup) screenWatch.homePopup(decide, guard.generation);else decide(null);
 }
-var homeFailures = 0;
+// How long Home has been refusing, not how often: someone who presses again and again
+// while it is being updated must not lose the button for it.
+var homeRefusedFrom = null,
+  homeRefusedAt = null;
+function homeRefused() {
+  var now = monotonic();
+  if (homeRefusedAt === null || now - homeRefusedAt > 10000) homeRefusedFrom = now;
+  homeRefusedAt = now;
+  return now - homeRefusedFrom < 40000;
+}
 function openHome(worker) {
   if (child !== worker || !generationCurrent() || !ready || stopping || worker.exited || worker.watchdogKill || worker.reason !== undefined || !homeControl.enabled() || visitingLG || stopRequested || launching) return;
   dismissedUntil = suppressReturnUntil = 0;
@@ -2446,17 +2480,105 @@ function openHome(worker) {
         cancelIrHome();
         // Home is locked while it is being updated. Giving up here would cost the
         // viewer the Home button, so try again before handing back to LG.
-        if (known && ++homeFailures <= 20) {
+        if (known && homeRefused()) {
           var press = homeSequence;
           setTimeout(function () {
             if (press === homeSequence && child === worker) openHome(worker);
           }, 2000);
         } else worker.stdin.end();
       }
-    } else homeFailures = 0;
+    } else homeRefusedAt = null;
   });
 }
+// The TV says it is waking several seconds before it has settled and the remote is being
+// read again, and neither is needed to open Home. So Home is asked for at the first sign,
+// once each time; the careful way below still follows, and does nothing if Home is up.
+var headStartAt = null,
+  headStartDue = true;
+function waking(p) {
+  if (/^(Active Standby|Standby|Suspend|Power Off)$/.test(p.state) && p.onOff !== 'on') {
+    headStartDue = true;
+    return false;
+  }
+  if (!headStartDue || p.onOff !== 'on' || p.processing !== 'LastInput Ready' && p.processing !== 'Screen On') return false;
+  headStartDue = false;
+  return true;
+}
+function headStart(again) {
+  if (stopping || stopRequested || visitingLG || !homeControl.enabled() || homeControl.keepSource()) return;
+  // From here the TV is waking, so an app it only puts back must not send Home away again.
+  wokeAt = monotonic();
+  madeWay = null;
+  // If Home was up when the TV went to sleep and still is, asking for it would count as
+  // Home pressed again, which puts its apps away. The careful way then looks after it.
+  var asked = false;
+  function ask(pages) {
+    if (asked || stopping || stopRequested || visitingLG || !homeControl.enabled()) return;
+    asked = true;
+    if (Array.isArray(pages) && pages.some(function (page) {
+      return page.id === 'com.local.galleryhome' && page.title === 'up';
+    })) return log({
+      event: 'head-start-up'
+    });
+    openEarly(again);
+  }
+  setTimeout(ask, 300);
+  listLoadedPages(ask);
+}
+function openEarly(again) {
+  homeOver = lastForeground;
+  service.call('luna://com.webos.applicationManager/launch', {
+    id: 'com.local.galleryhome',
+    params: forGallery({
+      over: false
+    })
+  }, function (m) {
+    var p = m && m.payload,
+      ok = !!(p && p.returnValue === true);
+    log({
+      event: 'head-start',
+      ok: ok,
+      again: again,
+      text: ok ? undefined : p && p.errorText
+    });
+    if (ok) headStartAt = monotonic();else if (!again) setTimeout(function () {
+      headStart(true);
+    }, 700);
+  });
+}
+// Home has just made way for this one: it was chosen, or its device woke the TV.
+function keepsScreen(id) {
+  if (!madeWay || madeWay.id !== id || monotonic() - madeWay.at > 20000) return false;
+  cancelResume();
+  log({
+    event: 'resume-made-way',
+    id: id
+  });
+  return true;
+}
 function launchAfterResume(foreground) {
+  if (keepsScreen(foreground)) return;
+  if (headStartAt === null || monotonic() - headStartAt > 20000) return resumeWithLaunch(foreground);
+  // A second launch would count as Home pressed twice, which puts the apps away.
+  var due = resumePendingUntil,
+    guard = resumeGuardUntil;
+  resumePendingUntil = 0;
+  listLoadedPages(function (pages) {
+    // Home was pressed or switched off, or something else opened, while the list was on its way.
+    if (!guard || resumeGuardUntil !== guard || launching || keepsScreen(lastForeground)) return;
+    if (Array.isArray(pages) && pages.some(function (page) {
+      return page.id === 'com.local.galleryhome' && page.title !== 'hidden';
+    })) {
+      resumeReconnect = null;
+      return log({
+        event: 'head-start-held'
+      });
+    }
+    resumePendingUntil = due;
+    resumeWithLaunch(foreground);
+  });
+}
+function resumeWithLaunch(foreground) {
   var due = resumePendingUntil;
   resumeReconnect = null;
   resumePendingUntil = 0;
@@ -2554,7 +2676,17 @@ function checkResumeRetry() {
   function current() {
     return resumeProbe === probe && probe.sequence === stockWindowSequence && probe.generation === presentation.generation() && resumeRetryDue(monotonic());
   }
+  // Not every TV names Home among its windows. Home's own page knows whether it is up,
+  // and opening it once more would put its apps away.
   function decide(visible) {
+    if (visible !== false || !current()) return settle(visible);
+    listLoadedPages(function (pages) {
+      settle(Array.isArray(pages) && pages.some(function (page) {
+        return page.id === 'com.local.galleryhome' && /^(up|saver|opening:.*)$/.test(page.title);
+      }));
+    });
+  }
+  function settle(visible) {
     if (resumeProbe !== probe) return;
     var valid = current();
     resumeProbe = null;
@@ -2906,7 +3038,14 @@ function returnAfterExit(tap) {
 var screenWatch = require('./screen-watch')(data, screenLog, function (id, popup) {
   // Repeated snapshots of one stock card are not a window transition.
   // Keep the raw sequence for scalar queries that need the newest reply.
-  var changed = id !== lastForeground;
+  // Nothing in front for a moment, or only a cover, does not change what came before.
+  var changed = id !== lastForeground,
+    afterStock = isStockHome(shownBefore);
+  if (id && !inTunerGap(id)) {
+    shownBefore = id;
+    // Home opened while nobody could say what was in front was opened over whatever that turns out to be.
+    if (homeOver === null) homeOver = id;
+  }
   if (changed || popup || !isStockHome(id)) stockWindowSequence++;
   foregroundSequence++;
   if (diagnosticUntil && diagnosticExpires && diagnosticAsleep && id && id !== 'com.webos.app.cpcover') {
@@ -2956,7 +3095,7 @@ var screenWatch = require('./screen-watch')(data, screenLog, function (id, popup
     openHome(irHomeGuard.worker);
   }
   if (canWatchApp(id)) rememberApp(id);
-  if (changed && canWatchApp(id)) handOver(id);
+  if (changed && canWatchApp(id)) handOver(id, afterStock);
   if (changed || diagnosticUntil) log({
     event: 'foreground',
     id: id
@@ -2979,7 +3118,7 @@ var screenWatch = require('./screen-watch')(data, screenLog, function (id, popup
   invalidatePresentation(false);
   foregroundSequence++;
   stockWindowSequence++;
-  lastForeground = null;
+  lastForeground = shownBefore = null;
   lastForegroundAt = null;
   monitor = 'reset';
   monitorReason = null;
@@ -3009,6 +3148,7 @@ var screenWatch = require('./screen-watch')(data, screenLog, function (id, popup
     processing: p.processing,
     onOff: p.onOff
   });
+  if (waking(p)) headStart(false);
   var power = powerPolicy.observe(p);
   startupPower(power.knownState || power.cancelPresentation ? power.settledActive : null);
   if (diagnosticUntil && diagnosticExpires) {

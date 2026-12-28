@@ -1,4 +1,4 @@
-/* Almanac: one sentence, and the year as a single hill of light with today resting on it. Nothing else. */
+/* Almanac: one sentence, and a long curve of light with the time of day going along it. Nothing else. */
 .almanac{font-family:var(--voice);color:#f4efe6}
 .almanac .ground{z-index:0;top:calc(var(--by,0px)*-1 - 90px);left:calc(var(--bx,0px)*-1 - 30px);width:calc(1920px + 2*var(--bx,0px) + 60px);height:calc(1080px + 2*var(--by,0px) + 180px)}
 .almanac .ground canvas{position:absolute;top:0;left:0;width:100%;height:100%}
@@ -18,5 +18,7 @@
 /* Left alone: the time, the sentence, the Sun, the hill and the point. */
 .almanac.resting .when{opacity:.8;transition:opacity 380ms ease-in-out}
 .almanac.resting .tools{opacity:0;pointer-events:none;transition:opacity 380ms ease-in-out}
-.almanac .point{left:1367px;width:18px;height:18px;margin-top:-9px;border-radius:9px;background:#ffc98d}
+.almanac .point{width:18px;height:18px;margin-top:-9px;border-radius:9px;background:#ffc98d}
+/* After dark. */
+.almanac .point.low{opacity:.6}
 .almanac.up .point{opacity:0}

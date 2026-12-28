@@ -38,9 +38,12 @@ window.Motion=(function(){
 
   /* A new picture fades in on top of the old one, which stays whole until it is covered, so the
      light never dips halfway. Pressing quickly just lays the next one on top. */
+  /* Lets go of what a part of the page was holding. Taking a canvas or a picture off the page does not free it: a browser gets round to that
+     in its own time, and one screen's worth is thirty-six megabytes, which a television may not have twice. */
+  function release(node){[].concat(node,[].slice.call(node.querySelectorAll('*'))).forEach(function(e){if(e.tagName==='CANVAS')e.width=e.height=0;else if(e.style&&e.style.backgroundImage)e.style.backgroundImage='none'})}
   function dissolve(parent,layer,ms,then){
     var under=[].slice.call(parent.children);parent.appendChild(layer);
-    function done(){under.forEach(function(u){if(u.parentNode===parent)parent.removeChild(u)});if(then)then()}
+    function done(){under.forEach(function(u){if(u.parentNode===parent){parent.removeChild(u);release(u)}});if(then)then()}
     if(calm||!layer.animate)return done();
     layer.animate([{opacity:0},{opacity:1}],{duration:ms,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=done}
 
@@ -61,7 +64,7 @@ window.Motion=(function(){
   function halt(){cancelAnimationFrame(ramp);rate=wanted=0;drifts.forEach(function(d){d.run.pause()})}
   document.addEventListener('keydown',key,true);
   document.addEventListener('keyup',function(){holding=false;lastKey=''},true);
-  return{feel:feel,to:to,dissolve:dissolve,drift:drift,flow:flow,halt:halt,woke:woke,spent:spent,
+  return{feel:feel,to:to,dissolve:dissolve,release:release,drift:drift,flow:flow,halt:halt,woke:woke,spent:spent,
     // Puts things in place without moving them, for changes nobody can see.
     still:function(f){still=true;f();still=false},press:function(el,size){to(el,1+(size-1)*.35,'lose','scale')}}
 })();

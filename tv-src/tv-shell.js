@@ -1,11 +1,13 @@
 /* Home as a webOS popup: coming into view, stepping aside, and the keys only a television has. */
 (function(){
   'use strict';
-  var H=window.Home,system=TV.system,frame=document.getElementById('frame'),stage=H.stage(),saver=false,late=0,upAt=0,restedAt=0,stir=0,wanted=false,ready=false;
+  var H=window.Home,system=TV.system,frame=document.getElementById('frame'),stage=H.stage(),saver=false,late=0,upAt=0,restedAt=0,wanted=false,ready=false;
 
   /* Home shows itself only when there is something to show, and closes for good when an app takes over: a hidden
      popup can keep the remote. The Home Helper loads it again out of sight. */
-  function reveal(){if(!wanted||document.hidden)return;wanted=false;requestAnimationFrame(function(){requestAnimationFrame(function(){frame.classList.remove('leaving');frame.classList.remove('away');if(!TV.opening())TV.name()})})}
+  /* A window that has only just come up is drawn once a second until something has been drawn in it, so waiting for even two
+     frames before showing anything cost two seconds at every press. What is there must be right in the very first frame. */
+  function reveal(){if(!wanted||document.hidden)return;wanted=false;frame.classList.remove('leaving');frame.classList.remove('away');if(!TV.opening())TV.name()}
   function appear(){clearTimeout(going);wanted=true;if(ready)reveal();else setTimeout(reveal,900)}
   // Asked for again before it has quite gone, Home stays.
   var going=0;TV.leave=function(){if(frame.classList.contains('leaving'))return;frame.classList.add('leaving');going=setTimeout(function(){TV.stopPreview();window.close()},190)};
@@ -38,7 +40,7 @@
     if(p.saver===true){
       // If Home was already on screen, what it is over has not changed.
       if(document.hidden||frame.classList.contains('away')){TV.over=p.over===true;TV.under=p.under||null}
-      saver=true;restedAt=savedAt=Date.now();stir=0;appear();stage.classList.add('saver');H.picture();
+      saver=true;restedAt=savedAt=Date.now();appear();stage.classList.add('saver');H.picture();
       // Nobody has touched the remote for three hours: go very dim, and stay so until they do.
       nap();
     }else{
@@ -50,7 +52,11 @@
       awake();TV.over=p.over===true;TV.under=p.under||null;if(!shown||H.resting)upAt=Date.now();appear();var last=TV.recent()[0];H.enter({over:TV.over,last:TV.under||last&&last.id});
       alone=p.asleep?TV.under:null;if(alone){var d=TV.inputName(alone);H.say((d||'This device')+' is asleep. Its picture comes back when it wakes.',7000)}}
     if(system&&system.activate)system.activate()}
-  document.addEventListener('webOSRelaunch',function(e){enter(e.detail||(system&&system.launchParams))},true);
+  /* The window comes up a little before the TV says why, but the reason can be read already. Taking it then puts the right thing in that
+     first frame; the message that follows says the same again and is let go. */
+  var heard=system&&system.launchParams,early=0;
+  document.addEventListener('visibilitychange',function(){var raw=system&&system.launchParams;if(document.hidden||!raw||raw===heard)return;var p={};try{p=JSON.parse(raw)}catch(e){}if(p.preload||p.opened||p.town)return;heard=raw;early=Date.now();enter(raw)});
+  document.addEventListener('webOSRelaunch',function(e){var raw=system&&system.launchParams;if(early&&Date.now()-early<1500&&raw===heard){early=0;return}early=0;heard=raw;enter(e.detail||raw)},true);
 
   window.addEventListener('keydown',function(e){
     var c=e.keyCode;function stop(){e.preventDefault();e.stopImmediatePropagation()}
@@ -64,7 +70,7 @@
   var spent=0;['pointerdown','wheel'].forEach(function(n){window.addEventListener(n,function(e){if(!saver)return;e.preventDefault();e.stopImmediatePropagation();spent=Date.now();wake()},{capture:true,passive:false})});
   ['pointerup','click'].forEach(function(n){window.addEventListener(n,function(e){if(Date.now()-spent<800){e.preventDefault();e.stopImmediatePropagation()}},true)});
   // Showing itself can nudge the pointer; only a real wave of the remote ends the screensaver.
-  window.addEventListener('mousemove',function(e){if(!saver)return;stir+=Math.abs(e.movementX)+Math.abs(e.movementY);if(Date.now()-restedAt<1500||stir<120)return e.stopImmediatePropagation();e.stopImmediatePropagation();wake()},true);
+  window.addEventListener('mousemove',function(e){if(!saver)return;e.stopImmediatePropagation();if(Date.now()-restedAt>1500&&H.waved(e))wake()},true);
 
   // Home came up by itself because a device went to sleep. If it wakes before anyone touches the remote, it has the screen.
   var alone=null;['keydown','pointerdown','wheel'].forEach(function(n){window.addEventListener(n,function(){alone=null},{capture:true,passive:true})});

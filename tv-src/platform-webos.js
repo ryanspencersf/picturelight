@@ -40,13 +40,14 @@ window.TV=(function(){
   Spotify.listen(function(){listeners.forEach(function(f){f()})});
 
   /* An input with no signal. LG's input app then shows a still of its own, which the TV reports as a photo. Home, waiting
-     out of sight, comes up instead: soon if a picture was lost, later if the device may only be waking. When the
-     picture returns and nobody has touched the remote, Home makes way for it. */
-  var on=null,seen=false,dark=false,darkTimer=0;
+     out of sight, comes up instead, but not at once: the device may be waking, or changing its picture for a game. When the
+     picture returns and nobody has touched the remote, Home makes way for it.
+     Off (TV.takesOver) since 28 December: it can throw someone out of an input whose device is slow to wake. */
+  var on=null,dark=false,darkTimer=0;
   function signal(x){
-    var id=x?x.appId:null;if(id!==on){on=id;seen=dark=false;clearTimeout(darkTimer)}if(!x)return;
-    if(x.type!=='photo'){seen=true;clearTimeout(darkTimer);if(dark){dark=false;if(TV.woken)TV.woken(id)}return}
-    if(dark)return;dark=true;darkTimer=setTimeout(function(){if(dark&&document.hidden)call('com.webos.applicationManager/launch',{id:ME,params:{over:true,under:on,asleep:true}},function(){})},seen?4000:12000)}
+    var id=x?x.appId:null;if(id!==on){on=id;dark=false;clearTimeout(darkTimer)}if(!x)return;
+    if(x.type!=='photo'){clearTimeout(darkTimer);if(dark){dark=false;if(TV.woken)TV.woken(id)}return}
+    if(dark)return;dark=true;darkTimer=setTimeout(function(){if(TV.takesOver&&dark&&document.hidden)call('com.webos.applicationManager/launch',{id:ME,params:{over:true,under:on,asleep:true}},function(){})},12000)}
 
   /* The live picture. It is on the TV's one video plane, seen through a hole in this page that ignores radius and
      masks, so four chips of the wall round it off. A sleeping device is still "on", "connected" and "playing";
@@ -57,7 +58,9 @@ window.TV=(function(){
   function check(){clearTimeout(wait);if(!shown)return;var s=shown,on=s.el.classList.contains('live');
     if(!real()){if(on)s.el.classList.remove('live');return}if(!on)wait=setTimeout(function(){if(shown===s&&real()){round(s);s.el.classList.add('live')}},250)}
   // What is open underneath takes the picture back at once from any other device, so only its own can be shown.
-  function shows(id){return TV.under===id&&TV.over?'under':!TV.over}
+  // Off (TV.tiles) since 28 December: opening a port a second time, or letting go of it, seems to put a Switch to sleep
+  // while someone is playing. It stays off until it is proven on the TV that no device ever notices.
+  function shows(id){return!!TV.tiles&&(TV.under===id&&TV.over?'under':!TV.over)}
   // A little larger than its tile, because some devices leave a dark edge.
   function preview(id,el){
     stopPreview();if(!shows(id)||!/^(original|album|listening)$/.test(Home.name)||!/hdmi[1-4]$/.test(id))return;
@@ -109,5 +112,5 @@ window.TV=(function(){
     // The TV tells an app its country, and keeps the postal code to itself.
     whereabouts:function(f){call('com.webos.settingsservice/getSystemSettings',{category:'option',keys:['smartServiceCountryCode2']},function(r){var c=r&&r.settings&&r.settings.smartServiceCountryCode2;f(/^[A-Z]{2}$/.test(c||'')?{country:c}:null)})},
     shows:shows,preview:preview,stopPreview:stopPreview};
-  return{system:system,inputName:function(id){return(inputs.filter(function(d){return d.id===id})[0]||{}).name},name:function(){},over:false,under:null,setApps:setApps,setRecent:setRecent,recent:recent,stopPreview:stopPreview,opening:function(){return!!opening},opened:function(){opening=asked=0;TV.name()}}
+  return{system:system,tiles:false,takesOver:false,inputName:function(id){return(inputs.filter(function(d){return d.id===id})[0]||{}).name},name:function(){},over:false,under:null,setApps:setApps,setRecent:setRecent,recent:recent,stopPreview:stopPreview,opening:function(){return!!opening},opened:function(){opening=asked=0;TV.name()}}
 })();

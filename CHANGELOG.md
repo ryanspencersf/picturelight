@@ -6,3 +6,7 @@
 - 2026-12-28 **1.1.3** Rain, overcast and snow painted as a ceiling of cloud; better wording; ready for more televisions (trial: not timed before it went on)
 - 2026-12-28 **1.1.4** The rest of Italy, and the photos the owner took out (trial: not timed before it went on)
 - 2026-12-28 **1.1.5** Live pictures on every device tile, corners and ring whole; Home instead of LG's no-signal screen; Almanac moves as one; lighter screensaver (trial: not timed before it went on)
+- 2026-12-28 **1.1.6** Home leaves HDMI devices alone: no live tiles, no taking over an input; Encore's top stays put and blurs (trial: not timed before it went on)
+- 2026-12-28 **1.1.7** A trembling pointer no longer ends the picture; changing themes takes less memory (trial: not timed before it went on)
+- 2026-12-28 **1.1.8** Almanac: the time of day goes along its curve, in the Sun's light, and it speaks as a note to you (trial: not timed before it went on)
+- 2026-12-28 **1.1.9** Home is there at once when it is pressed (trial: not timed before it went on)

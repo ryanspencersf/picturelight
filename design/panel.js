@@ -7,6 +7,8 @@
   function plain(x){return!!x&&typeof x==='object'&&!Array.isArray(x)}
   try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!plain(saved))saved={};Object.keys(saved).forEach(function(n){if(!plain(saved[n]))delete saved[n]});
+  // For a while Almanac's hill could be chosen.
+  if(saved.almanac){delete saved.almanac['hill is'];delete saved.almanac['marks at sunrise and sunset']}
   function quiet(def){return{'Quiet':[['rest after s',def.idle||20,0,120,1,function(x){H.options.idle=x}],['minutes each',5,0,120,1,function(x){H.options.rotate=x}],['show what is playing',Playing.shown,Playing.show],['a device is on',false,function(x){if(Platform.connect)Platform.connect(x)}]]}}
   // Salon had a panel of its own once. Its settings carry over.
   try{var old=JSON.parse(localStorage.getItem('gallery-home-dials-v2'));if(plain(old)&&!saved.original){var to={grow:'focus grow',speed:'focus ms','let go':'let go ms','key held':'key held ms','apps rise':'apps rise ms',crossfade:'crossfade ms','fade after s':'rest after s'},plain={raise:0,height:150,gap:32,corners:24,resting:1,ring:1,shade:.55,drift:1.050,'crossfade ms':1600,'minutes each':10,'label always':false,clock:34,'focus grow':1.090,'focus ms':260,bounce:.2,'let go ms':180,'key held ms':120,'apps rise ms':460,'rest after s':20};saved.original={};

@@ -66,12 +66,12 @@
   function drifted(){return blown?((blown.currentTime||0)/blown.effect.getTiming().duration)%1:0}
   function blow(d,ms){clearTimeout(folding);
     if(!d){if(air)still();return}
-    var fresh=!air||air.wide!==d.wide||air.pace!==d.pace||air.top!==d.top;air=d;var c=wind.firstChild,x=c.getContext('2d');c.width=d.sheet.width;c.height=d.sheet.height;x.drawImage(d.sheet,0,0);
+    var fresh=!air||air.wide!==d.wide||air.pace!==d.pace||air.top!==d.top;if(air&&air!==d)air.sheet.width=0;air=d;var c=wind.firstChild,x=c.getContext('2d');c.width=d.sheet.width;c.height=d.sheet.height;x.drawImage(d.sheet,0,0);
     wind.style.display='';wind.style.opacity=d.much;if(!fresh){blown.play();return}
     if(blown)blown.cancel();c.style.left=-H.bleed.x+'px';c.style.top=d.top+'px';c.style.width=d.wide*2+'px';c.style.height=d.high+'px';var long=d.wide/d.pace*1000;
     blown=c.animate([{transform:'translateX(0)'},{transform:'translateX('+-d.wide+'px)'}],{duration:long,iterations:Infinity});blown.currentTime=d.at*long;
     wind.animate([{opacity:0},{opacity:d.much}],{duration:Math.max(1,ms),easing:'cubic-bezier(.4,0,.6,1)'})}
-  function still(){clearTimeout(folding);if(blown)where=drifted(),blown.cancel();blown=air=null;if(wind)wind.style.display='none'}
+  function still(){clearTimeout(folding);if(blown)where=drifted(),blown.cancel();if(air)air.sheet.width=0;if(wind)Motion.release(wind);blown=air=null;if(wind)wind.style.display='none'}
   function fold(){if(!air||H.resting)return;var c=sky.lastChild,d=air,x=c&&c.getContext('2d'),W=1920+2*H.bleed.x,at=drifted();if(x){x.globalAlpha=d.much;x.drawImage(d.sheet,at*d.sheet.width/2,0,W/d.wide*d.sheet.width/2,d.sheet.height,-H.bleed.x,d.top,W,d.high);x.globalAlpha=1}still()}
   // Glints on open water come and go, two sets by turns.
   function glinting(m,w){var here=Sky.here(),on=H.resting&&opt.moves&&!calm&&!playing&&here.sea&&here.sea.indexOf('1')>=0&&w.kind!=='fog'&&w.kind!=='rain'&&w.kind!=='snow';water.style.display=on?'':'none';if(!on)return dull();
@@ -84,10 +84,11 @@
         d.animate([{transform:'translate('+(left?a:z)+'px,'+y+'px)'},{transform:'translate('+(left?z:a)+'px,'+(y+rise)+'px)'}],{duration:95000+Math.random()*40000}).onfinish=function(){d.remove()}}
       fly()},(first?45+Math.random()*90:240+Math.random()*360)*1000)}
   // Everything that moves by itself stops here.
-  function hold(){clearTimeout(next);clearTimeout(plane);[shimmer,falling].forEach(function(a){if(a)a.cancel()});shimmer=falling=null;dull();if(streaks)streaks.innerHTML=''}
+  function hold(){clearTimeout(next);clearTimeout(plane);[shimmer,falling].forEach(function(a){if(a)a.cancel()});shimmer=falling=null;dull();if(streaks)streaks.innerHTML='';[twinkle,fall,water].forEach(function(e){if(e)Motion.release(e)})}
   // A few stars shimmer, and rain or snow falls, only while you are looking at the sky.
   function twinkling(m,w){if(shimmer)shimmer.cancel();shimmer=null;if(!H.resting||m.sun.alt>-9||w.cover>.7||w.kind==='fog')return;
-    SkyPaint.paint(twinkle,brush(m,w,'twinkle'));if(twinkle.animate)shimmer=twinkle.animate([{opacity:0},{opacity:.95},{opacity:.2},{opacity:.8},{opacity:0}],{duration:9000,iterations:Infinity,easing:'ease-in-out',delay:900})}
+    // A sheet of a few soft stars needs no more than one dot for each of the page's own.
+    var few=brush(m,w,'twinkle');few.sharp=1;SkyPaint.paint(twinkle,few);if(twinkle.animate)shimmer=twinkle.animate([{opacity:0},{opacity:.95},{opacity:.2},{opacity:.8},{opacity:0}],{duration:9000,iterations:Infinity,easing:'ease-in-out',delay:900})}
   // A shooting star now and then; often, on the real nights of a shower.
   function wish(){clearTimeout(next);if(!H.resting||!opt.meteors)return;var m=Sky.moment(when()),w=weather(),s=Sky.shower(m.ms),gap=s?14+500/s.rate:55;
     next=setTimeout(function(){if(H.resting&&!document.hidden&&m.sun.alt<-11&&w.cover<.6&&w.kind!=='fog'&&streaks.animate){var d=document.createElement('div');d.className='meteor';var a=18+Math.random()*34,left=Math.random()<.5;d.style.left=300+Math.random()*1200+'px';d.style.top=60+Math.random()*330+'px';streaks.appendChild(d);var t='rotate('+(left?180-a:a)+'deg) translateX(',far=320+Math.random()*260;
@@ -115,7 +116,7 @@
         face:function(a){return'<span>'+mark(a,opt.mark,'#f6f0e4')+'</span><span class="lit">'+mark(a,opt.mark,'#1a1714')+'</span>'}});
       timer=setInterval(function(){if(!H.asleep()&&!playing&&opt.time==='now'&&!document.hidden&&H.resting)render(1500)},60000);
       if(document.fonts)document.fonts.load('italic 27px Newsreader').then(function(){if(H.name==='pleinair')render(1)})},
-    stop:function(){if(playing){cancelAnimationFrame(playing.frame);opt.time=playing.was.time;opt.hour=playing.was.hour;playing=0}clearInterval(timer);arrived();still();hold()},
+    stop:function(){if(playing){cancelAnimationFrame(playing.frame);opt.time=playing.was.time;opt.hour=playing.was.hour;playing=0}clearInterval(timer);arrived();still();hold();SkyPaint.clear()},
     focus:function(){grid.climb();deep()},
     asleep:function(){arrived();endDay();hold();if(blown)blown.pause()},
     awake:function(){render(1);if(H.resting){wish();fly(true)}},
