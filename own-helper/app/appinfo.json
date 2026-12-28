@@ -1,0 +1,12 @@
+{
+  "id": "com.local.galleryhelper",
+  "version": "0.1.0",
+  "vendor": "local",
+  "type": "native",
+  "main": "start",
+  "title": "Home Helper for Gallery",
+  "icon": "icon.png",
+  "requiredACG": ["application.launcher", "activity.operation"],
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false
+}

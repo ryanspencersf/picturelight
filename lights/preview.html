@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- A dim room from the sofa: the screen, and three lamps that follow it. The lamps are drawn from what the pretend bridge
+     says they are doing, so this shows what tv-src/lights.js really asked for. Open it with: node lights/serve.js -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lamps that follow the picture</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b0a09;color:#cfc8bd;font:14px/1.4 system-ui,sans-serif;overflow:hidden}
+#room{position:absolute;top:0;left:0;right:0;bottom:56px;overflow:hidden;--w:min(46vw,72vh);background:linear-gradient(#171513 0,#1b1917 71%,#0f0d0b 71.3%,#090807 100%)}
+.glow,.pool{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.glow{width:150vh;height:150vh;margin:-75vh;background:radial-gradient(closest-side,rgba(var(--c),.8) 0,rgba(var(--c),.42) 18%,rgba(var(--c),.17) 42%,rgba(var(--c),.05) 70%,rgba(var(--c),0) 100%)}
+.pool{top:71%;height:26%;width:60vh;margin-left:-30vh;background:radial-gradient(50% 60% at 50% 12%,rgba(var(--c),.3),rgba(var(--c),0))}
+#screen{position:absolute;left:50%;top:39%;width:var(--w);height:calc(var(--w)*.5625);transform:translate(-50%,-50%);background:#000;box-shadow:0 0 0 3px #050505,0 1.2vh 4vh rgba(0,0,0,.6)}
+#screen iframe{display:block;width:100%;height:100%;border:0;background:#000}
+#stand{position:absolute;left:50%;top:66%;width:calc(var(--w)*1.06);height:7.5%;transform:translateX(-50%);background:linear-gradient(#2a211a,#17120e);border-radius:3px}
+.lamp{position:absolute;padding:0;border:0;background:none;cursor:pointer}.lamp:focus-visible{outline:2px solid #cfc8bd;outline-offset:6px}
+.shade{position:absolute;left:0;right:0;top:0;background:linear-gradient(rgba(var(--c),.75),rgb(var(--c)) 55%,rgba(var(--c),.7)),#24211e}
+#l1{left:calc(50% - var(--w)*.5 - 17vh);top:27%;width:11vh;height:47%}#l1 .shade{height:24%;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}#l1::after,#l3::after{content:"";position:absolute;left:calc(50% - .35vh);width:.7vh;background:#0c0a09}#l1::after{top:24%;bottom:0}
+#l2{left:calc(50% - var(--w)*.36);top:64.6%;width:calc(var(--w)*.72);height:1.4%}#l2 .shade{height:100%;border-radius:1vh}
+#l3{left:calc(50% + var(--w)*.5 + 13vh);top:47%;width:12vh;height:19%}#l3 .shade{height:62%;clip-path:polygon(16% 0,84% 0,100% 100%,0 100%)}#l3::after{top:62%;bottom:0}
+#table{position:absolute;left:calc(50% + var(--w)*.5 + 9vh);top:66%;width:20vh;height:9%;background:linear-gradient(#2a211a,#120e0b);border-radius:3px}
+nav{position:absolute;left:0;right:0;bottom:0;height:56px;padding:0 20px;display:flex;align-items:center;justify-content:center;gap:8px;background:#0b0a09;white-space:nowrap;overflow-x:auto}
+nav button{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:16px;padding:5px 12px;cursor:pointer}nav button:hover,nav button.on{border-color:#4a443c;color:#fff}nav [hidden]{display:none}nav hr{width:1px;height:20px;border:0;background:#322e29;margin:0 8px}input{accent-color:#a89a86;width:150px}
+</style></head><body>
+<div id="room"><div id="glows"></div><div id="stand"></div><div id="table"></div>
+<button class="lamp" id="l1" data-id="1"><span class="shade"></span></button><button class="lamp" id="l2" data-id="2"><span class="shade"></span></button><button class="lamp" id="l3" data-id="3"><span class="shade"></span></button>
+<div id="screen"></div></div>
+<nav><button data-theme="original">Salon</button><button data-theme="sfumato">Sfumato</button><button data-theme="pleinair">Plain Air</button><button data-theme="almanac">Almanac</button><hr>
+<button id="next">Next picture</button><span id="sky" hidden><label>Hour <input id="hour" type="range" min="0" max="23.75" step=".25" value="19"></label> <button id="day">Play a day</button></span><hr>
+<button id="dim">Dim the right lamp by hand</button><button id="leave">Leave Home</button></nav>
+<script>
+(async function(){
+  var $=function(x){return document.getElementById(x)},host=await(await fetch('/bridge')).json(),frame=null,theme=/[?&]theme=(\w+)/.exec(location.search);theme=theme?theme[1]:'original';
+  localStorage.setItem('gallery-home-lights',JSON.stringify({host:host,user:'test',lamps:[{id:'1',zone:0},{id:'2',zone:1},{id:'3',zone:2}]}));
+  var glows=[1,2,3].map(function(n){return['glow','pool'].map(function(c){var d=document.createElement('div');d.className=c;$('glows').appendChild(d);return d})});
+  // The color of the light itself, from the bridge's x and y.
+  function color(s){var x=s.xy[0],y=s.xy[1],X=x/y,Z=(1-x-y)/y,c=[3.2406*X-1.5372-.4986*Z,-.9689*X+1.8758+.0415*Z,.0557*X-.204+1.057*Z].map(function(v){return Math.max(0,v)}),m=Math.max.apply(0,c),k=s.on?Math.pow(s.bri/254,.6):0;return c.map(function(v){v/=m;return Math.round(255*k*(v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055))}).join()}
+  function draw(j){[1,2,3].forEach(function(n,i){var l=j.lights[n],c=color(l.state),b=$('l'+n),r=b.getBoundingClientRect();b.title=l.name+(l.state.on?', on':', off')+'. Click to switch it by hand.';b.setAttribute('aria-label',b.title);b.style.setProperty('--c',c);b.dataset.on=l.state.on;b.dataset.bri=l.state.bri;
+    glows[i].forEach(function(g,k){g.style.setProperty('--c',c);g.style.left=r.left+r.width/2+'px';if(!k)g.style.top=r.top+(n===2?0:r.height*(n===1?.12:.3))+'px'})})}
+  function room(q){return fetch('http://'+host+q).then(function(r){return r.json()}).then(draw)}
+  (function again(){room('/state').catch(function(){}).then(function(){setTimeout(again,document.hidden?1000:80)})})();
+  function home(){return frame&&frame.contentWindow}
+  function open(){if(frame)frame.remove();frame=document.createElement('iframe');frame.title='Home';frame.src='/home/?theme='+theme+'&clean';$('screen').appendChild(frame);$('leave').textContent='Leave Home';marks()}
+  function marks(){document.querySelectorAll('[data-theme]').forEach(function(b){b.classList.toggle('on',!!frame&&b.dataset.theme===theme)});$('next').hidden=theme!=='original'&&theme!=='sfumato';$('sky').hidden=theme!=='pleinair'}
+  document.querySelectorAll('[data-theme]').forEach(function(b){b.onclick=function(){theme=b.dataset.theme;if(frame&&home().Home){home().Home.pick(theme);marks()}else open()}});
+  $('next').onclick=function(){if(frame)home().Home.show(1,true)};
+  $('hour').oninput=function(){if(!frame)return;home().Tune.set('time','choose');home().Tune.set('hour',+this.value);home().Home.refresh()};
+  $('day').onclick=function(){if(frame)home().Home.directions.pleinair.extra[0][1]()};
+  // As the TV does it: told to go, and closed 190 ms later.
+  $('leave').onclick=function(){if(!frame)return open();home().Lights.back();setTimeout(function(){frame.remove();frame=null;$('leave').textContent='Come back';marks()},190)};
+  document.querySelectorAll('.lamp').forEach(function(b){b.onclick=function(){room('/hand?id='+b.dataset.id+'&on='+(b.dataset.on!=='true'))}});
+  $('dim').onclick=function(){room('/hand?id=3&bri='+Math.max(1,Math.round($('l3').dataset.bri*.4)))};
+  open();
+})();
+</script></body></html>

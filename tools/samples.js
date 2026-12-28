@@ -1,0 +1,7 @@
+// Copy the owner's starred photos, and only those, to where the public demo can use them.   node tools/samples.js <folder>
+// Stars are given on the review page (tools/review.js). The copies carry no camera, date or place data beyond the month
+// shown as a caption. Load photos.js after library.js and album.js after sfumato.js, as serve.js does.
+const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..'),out=process.argv[2],read=f=>{try{return JSON.parse(fs.readFileSync(path.join(root,f)))}catch(e){return[]}};if(!out){console.log('usage: node tools/samples.js <folder>');process.exit(1)}
+const gone=read('removed.json'),stars=read('samples.json').filter(f=>/^own-[0-9a-f]+$/.test(f)&&!gone.includes(f)),src=fs.readFileSync(root+'/photos/photos.js','utf8'),all=JSON.parse(src.slice(src.indexOf('['),src.lastIndexOf(']')+1)).filter(a=>stars.includes(a.file));
+const dir=path.join(out,'photos');fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});for(const a of all)for(const f of [a.src,a.small]){const b=fs.readFileSync(path.join(root,f));if(b.includes('Exif\0\0'))throw Error(f+' still carries camera data');fs.writeFileSync(path.join(out,f),b)}
+fs.writeFileSync(path.join(out,'photos.js'),'// Sample photographs, chosen by their owner for the public demo.\n'+JSON.stringify(all)+'.forEach(function(a){ART.push(a)});\n');fs.copyFileSync(root+'/tv-src/album.js',path.join(out,'album.js'));console.log(all.length+' sample photos in '+out);

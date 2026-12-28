@@ -1,0 +1,22 @@
+/* Salon: the picture behind everything, apps in their own colors along its foot. */
+.original .gallery{z-index:0}.original .picture{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover}
+/* Two shades, each no larger than what it darkens. */
+.original .scrim{left:calc(var(--bx,0px)*-1);width:calc(1920px + 2*var(--bx,0px));opacity:var(--scrim);will-change:opacity;transition:opacity 240ms ease-out}
+.original .foot{bottom:calc(var(--by,0px)*-1);height:calc(518px + .96*var(--by,0px));background:linear-gradient(to top,rgba(0,0,0,.92),rgba(0,0,0,.42) 50%,rgba(0,0,0,0))}
+.original .head{top:calc(var(--by,0px)*-1);height:calc(216px + .4*var(--by,0px));background:linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.original .now{top:64px;left:96px;font-size:var(--clock);line-height:1;font-weight:500;transition:opacity 220ms ease-out}
+.original .now .weather{opacity:.66;font-weight:400;margin-left:.7em}
+.original .controls{top:47px;right:82px;display:flex;transition:opacity 220ms ease-out}
+.original .controls button{width:68px;height:68px;margin-left:20px;border-radius:34px;display:flex;align-items:center;justify-content:center;opacity:.92;transition:opacity 120ms,background-color 120ms}
+.original .controls .focus{opacity:1;background:#fff;color:#111}
+.original .tile{opacity:var(--rest)}.original .tile.focus{opacity:1}
+.original .tile::after{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border:4px solid #fff;border-radius:calc(var(--radius) + 10px);display:none;pointer-events:none}
+/* Drawn only where it is lit: an unlit one would still make every tile's layer larger. */
+.original .tile.focus::after{display:block;opacity:var(--ring)}.original .tile.source::after{display:none}
+.original .placard{left:96px;bottom:90px;font-size:24px;line-height:1.300;opacity:0;transition:opacity 120ms}
+.original .placard b{font-weight:500}.original .placard span{margin-left:.7em;opacity:.7}
+.original.labelled .placard{bottom:44px;opacity:.86}
+.original.resting .now,.original.resting .controls{opacity:0;pointer-events:none;transition:opacity 380ms ease-in-out}
+.original.resting .scrim{opacity:calc(var(--scrim)*.35);transition:opacity 900ms ease-in-out}
+/* The label waits until the apps have left its corner. */
+.original.resting .placard{opacity:1;transition:opacity 700ms ease-out 700ms}

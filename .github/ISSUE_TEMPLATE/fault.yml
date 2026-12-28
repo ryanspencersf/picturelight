@@ -1,0 +1,26 @@
+name: Something is wrong
+description: A fault in Home, the helper, or the setup app.
+labels: [fault]
+body:
+  - type: markdown
+    attributes:
+      value: "To get LG's Home back at once, press Home three times quickly. For a security problem, please use the Security tab instead of this form."
+  - type: input
+    id: model
+    attributes: {label: TV model, placeholder: "OLED65G1PUA, or: in the browser"}
+    validations: {required: true}
+  - type: input
+    id: webos
+    attributes: {label: webOS version, description: "Settings, Support or General, About this TV.", placeholder: "6.3.1"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Gallery Home version and theme}
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes: {label: "What happened?", description: "What you pressed, what you expected, and what you saw. A photo helps. Leave out addresses and serial numbers."}
+    validations: {required: true}
+  - type: dropdown
+    id: often
+    attributes: {label: "How often?", options: [Every time, Sometimes, Once]}

@@ -1,0 +1,2 @@
+const path=require('path'),fs=require('fs'),{serve,launch,sleep}=require('./chrome'),root=path.resolve(__dirname,'..',process.argv[2]),fake=fs.readFileSync(__dirname+'/fake-tv.js','utf8');
+(async()=>{const web=await serve(root),c=await launch(),p=await c.page(fake+';PalmSystem.launchParams='+JSON.stringify(process.argv[4]||'{"over":false,"apps":[["com.wbd.stream","HBO Max",""],["netflix","Netflix",""],["hulu","Hulu",""]]}'));await p.go(web.url);await sleep(1800);console.log(JSON.stringify(await p.run(process.argv[3]),null,1),p.errors);c.close();web.close()})();

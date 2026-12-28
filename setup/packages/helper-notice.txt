@@ -1,0 +1,16 @@
+Home Helper for Gallery Home
+
+This is a changed copy of the Home Helper from "Clean Your TV" 0.11.22, by Razdva122 and contributors:
+https://github.com/Razdva122/clean-your-tv-lg-webos
+It is used under the MIT License, Copyright (c) 2026 Gathin, Copyright (c) 2026 OmkarK97.
+The full text is in LICENSE-Clean-Your-TV.txt, beside this file. Its authors have not endorsed this copy.
+Please send questions about this copy to Gallery Home, not to them.
+
+What was changed
+- It opens Gallery Home instead of Clean Your TV's Home, keeps it ready behind the app being watched, and hands it
+  the list of apps.
+- Gallery Home stands in for LG's screensaver.
+- The helper's tile, and its screen after "Pair with this TV", open Gallery Home.
+Changed files: native.js, presentation-context.js, resume-policy.js, screen-policy.js, screen-watch.js,
+screensaver-controller.js, screensaver-owner.js, open-pair-screen.js, helper-entry.js.
+The programs relay, detach, resume and pair-screen are exactly as Clean Your TV made them.

@@ -1,0 +1,18 @@
+#dials{position:fixed;top:16px;right:16px;width:280px;max-height:calc(100% - 32px);overflow:auto;padding:14px;border-radius:14px;background:rgba(24,24,26,.96);box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:5;color:#eee;font:13px/1.300 "Geist",sans-serif}
+#dials .hint a{color:#d6d6da}
+#dials .hint{padding:12px 2px 4px;color:#a9a9ae;line-height:1.450}
+#dials summary{padding:11px 0 7px;font-weight:500;cursor:pointer}
+#dials details{border-bottom:1px solid #303034;padding-bottom:4px}
+#dials label{position:relative;display:flex;justify-content:space-between;height:30px;align-items:center;margin-bottom:5px;padding:0 10px;border-radius:8px;background:#29292c;overflow:hidden;cursor:ew-resize}
+#dials label i{position:absolute;top:0;left:0;bottom:0;width:100%;background:#45454b;transform-origin:0 0}
+#dials label span,#dials label output{position:relative;pointer-events:none}
+#dials label output{font-variant-numeric:tabular-nums}
+#dials label.moved output{color:#ffcf7a}
+#dials input[type=range]{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#dials label:focus-within,#dials button:focus-visible{box-shadow:0 0 0 2px #fff inset}
+#dials label.switch{cursor:pointer}#dials input[type=checkbox]{position:relative;accent-color:#fff}
+#dials .actions{display:grid;grid-template-columns:1fr 1fr;grid-gap:6px;margin-top:14px}
+#dials .actions button{height:34px;border-radius:8px;background:#303034;color:#eee}
+#dials .actions button:first-child{grid-column:1/3;background:#eee;color:#111}
+#dials select{position:relative;border:0;background:#45454b;color:#fff;font:inherit;padding:3px 6px;border-radius:6px}
+#dials #count{padding:2px 2px 10px;color:#a3a3a9}

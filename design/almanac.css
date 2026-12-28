@@ -1,0 +1,22 @@
+/* Almanac: one sentence, and the year as a single hill of light with today resting on it. Nothing else. */
+.almanac{font-family:var(--voice);color:#f4efe6}
+.almanac .ground{z-index:0;top:calc(var(--by,0px)*-1 - 90px);left:calc(var(--bx,0px)*-1 - 30px);width:calc(1920px + 2*var(--bx,0px) + 60px);height:calc(1080px + 2*var(--by,0px) + 180px)}
+.almanac .ground canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.almanac .when{left:96px;top:78px;font-size:var(--small);line-height:44px;font-weight:400;transition:opacity 220ms}
+.almanac .tools{right:82px;top:68px;display:flex;transition:opacity 220ms}
+.almanac .tools button{width:64px;height:64px;margin-left:22px;border-radius:32px;display:flex;align-items:center;justify-content:center;opacity:.85}
+.almanac .tools .focus{opacity:1;background:#f3ede2;color:#16181c}
+.almanac .page{left:96px;top:124px;width:1180px;height:738px;display:flex;flex-direction:column;justify-content:center;will-change:transform;transition:opacity 240ms ease-out}
+/* To the screensaver and back, the sentence, the hill and the point are one scene and move as one, on the movement of
+   the apps (Motion moves them all), and whatever comes or goes does so in the same time. */
+.almanac.resting .page,.almanac.waking .page,.almanac.waking .when,.almanac.waking .tools{transition:opacity 380ms ease-in-out}
+.almanac .point{transition:opacity 180ms}
+.almanac .line{margin:0;font-weight:var(--weight);font-size:var(--sentence);line-height:1.040;margin-left:-.04em!important;letter-spacing:var(--track)}
+.almanac .page p{margin:26px 0 0;font-size:var(--under);line-height:38px;opacity:.66;transition:opacity 380ms}
+.almanac.full .page{opacity:0;transition-duration:200ms}.almanac.up3 .when,.almanac.up3 .tools{opacity:0}
+.almanac .tile .lit{background:#f3ede2;opacity:0}.almanac .tile.focus .lit{opacity:1}
+/* Left alone: the time, the sentence, the Sun, the hill and the point. */
+.almanac.resting .when{opacity:.8;transition:opacity 380ms ease-in-out}
+.almanac.resting .tools{opacity:0;pointer-events:none;transition:opacity 380ms ease-in-out}
+.almanac .point{left:1367px;width:18px;height:18px;margin-top:-9px;border-radius:9px;background:#ffc98d}
+.almanac.up .point{opacity:0}

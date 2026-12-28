@@ -1,0 +1,1 @@
+{ "id": "com.local.galleryhelper.service", "description": "Starts Home Helper after power-on", "services": [{ "name": "com.local.galleryhelper.service" }], "requiredACG": ["activity.operation", "application.launcher"] }

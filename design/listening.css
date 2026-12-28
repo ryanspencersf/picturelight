@@ -1,0 +1,82 @@
+/* Encore: where you left off, whatever you were using. One left edge, one gap between bands, three sizes of type.
+   Behind it, that source's own mark, enormous and almost dark. It is still: nothing full-screen moves while choosing. */
+.listening{font-family:var(--text)}
+.listening .ground{z-index:0}
+.listening .ground>div{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;background-color:#08080a}
+.listening .ground .huge{position:absolute;right:-6%;top:50%;opacity:var(--huge)}
+.listening .ground .huge svg{display:block;transform:translateY(-54%)}
+.listening .ground canvas{position:absolute;top:0;right:0;width:62%;height:100%;opacity:var(--cover)}
+.listening .ground .fade{position:absolute;top:0;left:0;width:100%;height:100%}
+.listening .sleeve i{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover}
+.listening .time{left:96px;top:90px;font-size:28px;line-height:36px;font-weight:500;opacity:.8;transition:opacity 240ms}
+.listening .time .weather{opacity:.7;font-weight:400;margin-left:.7em}
+.listening .status{right:82px;top:78px;display:flex;transition:opacity 240ms}
+.listening .status button,.listening .deck button{width:60px;height:60px;border-radius:30px;display:flex;align-items:center;justify-content:center;opacity:.72;transition:opacity 120ms,background-color 120ms}
+.listening .status button{margin-left:22px}
+.listening .status .focus,.listening .deck .focus{opacity:1;background:#fff;color:#0c0c0e}
+.listening .page{top:0;left:0;width:1920px;height:0;will-change:transform}
+.listening .page>*,.listening .top>*,.listening .past>*{position:absolute}.listening .top,.listening .past{top:0;left:0;transition:opacity 200ms}
+/* Two distances only, measured between what can be seen: 72 between the clock, the lead, what came before and the apps;
+   28 between a heading, its tiles and their names. */
+/* What it was on: a cover, a live window for a connected device, or the app's own tile. */
+.listening .lead{left:96px;top:190px;height:240px}
+.listening .sleeve{position:relative;height:240px;border-radius:var(--radius);overflow:hidden;background:#17171a}
+.listening .sleeve .plate{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.listening .sleeve .live-now{position:absolute;left:14px;bottom:12px;padding:0 12px;border-radius:14px;background:rgba(0,0,0,.6);font-size:20px;line-height:28px}
+.listening .hero{left:392px;top:190px;height:240px;transform:translateY(var(--centre));transition:transform 260ms cubic-bezier(.2,.8,.2,1);will-change:transform}
+.listening .title{position:absolute;left:-4px;top:-2px;white-space:nowrap;line-height:1.140;transition:opacity 180ms}
+.listening .title span{display:block;padding-right:.09em}
+.listening .title .dim{opacity:var(--unplayed)}
+/* Two opposite slides make a moving edge without repainting the letters. */
+.listening .title .window,.listening .title .played{position:absolute;top:0;left:0;width:100%;height:100%}
+.listening .title .window{overflow:hidden}
+.listening .line{position:absolute;left:0;top:132px;font-size:28px;line-height:36px;font-weight:500;white-space:nowrap;transition:opacity 180ms}
+.listening .line em{font-style:normal;font-weight:400;opacity:.62;margin-left:.8em;font-variant-numeric:tabular-nums}
+.listening .swap{opacity:0!important;transition-duration:60ms!important}
+/* The player is there when you go up to it, and out of sight otherwise. */
+.listening .deck{position:absolute;left:-14px;bottom:-14px;display:flex;opacity:0;transition:opacity 160ms}
+.listening.player.plays .deck{opacity:1}.listening.player.plays .hero{transform:none}
+.listening .deck button{margin-right:14px}
+.listening .band{left:96px;width:1728px}
+.listening .title-row{top:494px;display:flex;justify-content:space-between;font-size:26px;line-height:34px;color:rgba(255,255,255,.62)}
+.listening .title-row small{font-size:22px;opacity:.6}
+.listening .before{top:548px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:40px;will-change:transform}
+.listening .recent button{position:relative;display:block;width:100%;height:190px;border-radius:var(--radius)}
+.listening .recent .plate{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;opacity:.86}
+.listening .recent .focus .plate{opacity:1}
+.listening .recent .covered{background-size:cover;background-position:50% 40%}.listening .recent .covered em{position:absolute;left:16px;bottom:14px;margin:0;opacity:.95;filter:none}.listening .recent .covered::before{content:"";position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--radius);background:linear-gradient(to top right,rgba(0,0,0,.6),rgba(0,0,0,0) 46%)}
+.listening .recent p{overflow:hidden;text-overflow:ellipsis;margin-top:20px;font-size:26px;line-height:34px;white-space:nowrap}
+.listening .recent em{font-style:normal;opacity:.55;margin-left:.7em}
+.listening .tile .quiet{opacity:.86}.listening .tile .lit{opacity:0}.listening .tile.focus .lit{opacity:1}
+/* While the TV draws the picture itself, nothing of ours covers it. */
+.listening .sleeve.live{background:transparent;overflow:visible;border-radius:0}.listening .sleeve.live .plate{opacity:0}
+.listening .sleeve,.listening .plate{text-align:center}
+.listening.few .title-row,.listening.few .before{display:none}
+/* With nothing before it, the lead stands midway between the clock and the apps. */
+.listening.few .top{top:177px}
+.listening.fresh .lead{visibility:hidden}
+.listening .tile::after,.listening .lead::after,.listening .recent button::after{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border:4px solid #fff;border-radius:calc(var(--radius) + 10px);display:none;pointer-events:none}
+.listening .tile.focus::after,.listening .lead.focus::after,.listening .recent .focus::after{display:block}
+.listening .tile.source::after{display:none}
+.listening .recent .focus{z-index:2}
+.listening.lifted .time,.listening.lifted .status{opacity:0}
+.listening.lifted3 .past,.listening.lifted:not(.few) .top,.listening.lifted2 .top{opacity:0}
+/* Left alone, everything goes and the room takes over. */
+.listening.resting .page,.listening.resting .time,.listening.resting .status,.listening.resting .ground{opacity:0;pointer-events:none;transition:opacity 420ms ease-in-out}
+.listening .page{transition:opacity 260ms ease-out}.listening .ground{transition:opacity 300ms ease-out}
+.listening .room{z-index:3;opacity:0;pointer-events:none;transition:opacity 260ms ease-out;background:#050608}
+.listening.resting .room{opacity:1;transition:opacity var(--open) ease-in-out 260ms}
+.listening .room .wall,.listening .room .songs{position:absolute;top:0;left:0;width:100%;height:100%;background:#050608}
+.listening .songs>canvas{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.62}
+.listening .songs .float{position:absolute;left:var(--bx,0px);top:var(--by,0px);width:1300px;height:540px;display:flex;align-items:center;opacity:0;transition:opacity 1200ms;will-change:transform}
+.listening .songs.here .float{opacity:.94}.listening .hush .songs.here .float{opacity:.62}
+.listening .songs .cover{flex:none;width:540px;height:540px;border-radius:var(--radius);background:#111 center/cover}
+.listening .songs .words{margin-left:72px;width:690px}
+.listening .songs b{display:block;font-weight:400;font-size:88px;line-height:1.060;letter-spacing:-.034em}.listening .songs.long b{font-size:66px;line-height:1.100}
+.listening .songs span{display:block;margin-top:22px;font-size:34px;line-height:42px;opacity:.74}
+.listening .songs .run{width:360px;height:3px;margin-top:40px;border-radius:2px;background:rgba(255,255,255,.2);opacity:0}.listening .songs .run i{display:block;width:100%;height:3px;border-radius:2px;background:#fff;opacity:.8;transform-origin:0 0;transform:scaleX(0)}
+/* Its name shows for a few seconds, then leaves the picture alone. */
+.listening .wall .picture{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover}
+.listening .wall p{position:absolute;left:calc(96px + var(--bx,0px));bottom:calc(84px + var(--by,0px));margin:0;font-size:27px;line-height:36px;text-shadow:0 0 16px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.6);animation:listening-name 9s ease-in-out both}
+.listening .wall b{font-weight:500}.listening .wall span{opacity:.8;margin-left:.5em}
+@keyframes listening-name{0%,10%{opacity:0}22%,80%{opacity:1}100%{opacity:0}}

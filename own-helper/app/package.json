@@ -1,0 +1,1 @@
+{ "name": "gallery-home-helper", "version": "0.1.0", "private": true, "main": "main.js", "dependencies": { "ws": "7.5.10" } }

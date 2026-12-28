@@ -1,0 +1,11 @@
+name: An idea
+description: A theme, a place, or something it should do.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: "What would you like, and what would it be good for?"}
+    validations: {required: true}
+  - type: input
+    id: tv
+    attributes: {label: "TV model and webOS version, if it is about a TV"}

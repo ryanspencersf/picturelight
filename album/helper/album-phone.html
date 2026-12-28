@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>Photos for your TV</title><link rel="icon" href="data:,">
+<style>
+:root{--ground:#fbfaf8;--ink:#1c1b19;--soft:#6b6862;--line:#e4e1da;--card:#efece6;--act:#1c1b19;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--ground:#121212;--ink:#f1efeb;--soft:#a09c95;--line:#2c2b29;--card:#222120;--act:#f1efeb;--on:#161514}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/25px -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:40px 20px 120px}
+h1{font-size:28px;line-height:34px;font-weight:600;letter-spacing:-.01em;margin:0 0 8px}
+p{margin:0;color:var(--soft)}
+[hidden]{display:none!important}
+button,.choose{display:block;width:100%;min-height:54px;padding:14px 20px;border:0;border-radius:14px;background:var(--act);color:var(--on);font:inherit;font-weight:600;text-align:center;cursor:pointer}
+button:disabled{opacity:.4}
+.choose{position:relative;margin-top:28px}.choose input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.choose:focus-within,button:focus-visible{outline:3px solid #4a8cff;outline-offset:3px}
+.plain{position:relative;display:block;margin-top:16px;text-align:center;color:var(--soft);text-decoration:underline;text-underline-offset:4px}.plain input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+#code{display:block;width:100%;height:64px;margin:28px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:600 28px/64px ui-monospace,Menlo,monospace;letter-spacing:.24em;text-align:center;text-transform:uppercase;-webkit-appearance:none}
+#going{margin-top:28px}.bar{height:4px;margin-top:14px;border-radius:2px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:0 0;transform:scaleX(0);transition:transform 300ms ease-out}
+#going b{font-weight:600}#going p{margin-top:12px}
+#said{margin-top:24px}#said:empty{display:none}
+#there{margin-top:44px}#there h2{font-size:17px;line-height:25px;font-weight:600;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:6px;margin-top:18px}
+.grid button{position:relative;min-height:0;padding:59.4% 0 0;border-radius:8px;background:var(--card);overflow:hidden}
+.grid img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:opacity 160ms}
+.grid [aria-pressed=true] img{opacity:.35}.grid [aria-pressed=true]::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border:3px solid var(--ink);border-radius:8px}
+#take{position:fixed;left:0;right:0;bottom:0;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--ground);border-top:1px solid var(--line)}#take button{max-width:580px;margin:0 auto}
+</style></head>
+<body><main>
+<h1>Photos for your TV</h1>
+<section id="ask" hidden><p id="why">Type the code on the TV.</p><form id="form"><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="The code on the TV"><button>Continue</button></form></section>
+<section id="in" hidden>
+<p>They are kept on the TV and go nowhere else.</p>
+<label class="choose" id="choose"><span>Choose photos</span><input id="files" type="file" accept="image/*" multiple></label>
+<label class="plain" id="folder" hidden><span>Choose a whole folder</span><input id="dir" type="file" webkitdirectory multiple></label>
+<div id="going" hidden><b id="now" role="status"></b><div class="bar"><i id="bar"></i></div><p id="hint">Keep this page open until they are all there.</p></div>
+<p id="said" role="status"></p>
+<div id="there" hidden><h2 id="count"></h2><p>Tap a photo to take it off the TV.</p><div class="grid" id="grid"></div></div>
+</section>
+<div id="take" hidden><button id="remove"></button></div>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)},W=3840,H=2280,key='',queue=[],total=0,done=0,twice=0,left={},running=false,picked={},shown={},info={room:0,limit:0,count:0},asking=false,over='',waited=0,wakeUp=null;
+try{key=sessionStorage.getItem('key')||''}catch(e){}
+function keep(k){key=k;try{sessionStorage.setItem('key',k)}catch(e){}}
+function many(n,one,more){return n+' '+(n===1?one:more)}
+function wait(ms){return new Promise(function(ok){var t=setTimeout(go,ms);function go(){clearTimeout(t);wakeUp=null;ok()}wakeUp=go})}
+
+/* Talking to the TV. A refusal carries the TV's reason; anything else means it could not be reached. */
+var live=null;
+function call(method,path,body,ms){
+  var stop=new AbortController(),t=setTimeout(function(){stop.abort()},ms||12000);if(path==='/photo')live={stop:stop,at:Date.now()};
+  return fetch(path,{method:method,body:body===undefined?undefined:body instanceof Blob?body:JSON.stringify(body),headers:key?{'X-Album':key}:{},signal:stop.signal,cache:'no-store'})
+    .then(function(r){if(r.ok)return/image/.test(r.headers.get('content-type'))?r.blob():r.json();return r.json().catch(function(){return{}}).then(function(x){var e=Error(x.error||'refused');e.why=x.error||(r.status===403?'closed':'refused');throw e})})
+    .then(function(x){clearTimeout(t);return x},function(e){clearTimeout(t);throw e})}
+
+/* The month it was taken, if the camera wrote it down. Only year and month are read, and only they are sent. */
+function taken(file){return file.slice(0,1500000).arrayBuffer().then(function(a){
+  var b=new Uint8Array(a),v=new DataView(a),i,n=b.length-12;
+  for(i=0;i<n;i++)if(b[i]===69&&b[i+1]===120&&b[i+2]===105&&b[i+3]===102&&b[i+4]===0&&b[i+5]===0&&(b[i+6]===73&&b[i+7]===73||b[i+6]===77&&b[i+7]===77)){var r=read(i+6);if(r)return r}
+  return'';
+  function read(o){try{var le=b[o]===73,s=function(p){return v.getUint16(o+p,le)},l=function(p){return v.getUint32(o+p,le)},find=function(dir,tag){for(var k=0,c=s(dir);k<c;k++)if(s(dir+2+12*k)===tag)return l(dir+10+12*k);return 0};
+    var ex=find(l(4),0x8769),at=ex&&find(ex,0x9003),t='';if(!at)return'';for(var k=0;k<7;k++)t+=String.fromCharCode(b[o+at+k]);var m=/^(\d{4}):(\d\d)$/.exec(t);return m&&+m[2]>0&&+m[2]<13?m[1]+'-'+m[2]:''}catch(e){return''}}
+}).catch(function(){return''})}
+
+function canvas(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d',{willReadFrequently:w<400});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';return{c:c,g:g}}
+function free(x){if(x)x.c.width=x.c.height=0}
+function jpeg(c,q){return new Promise(function(ok,no){c.toBlob(function(b){b&&b.type==='image/jpeg'?ok(b):no(Error('unreadable'))},'image/jpeg',q)})}
+function hex(r){return'#'+r.map(function(x){return('0'+Math.max(0,Math.min(255,Math.round(x))).toString(16)).slice(-2)}).join('')}
+function why(w){var e=Error(w);e.why=w;return e}
+// Halving in steps keeps fine detail from shimmering.
+function shrink(from,w,h){var c=from,cw=from.width,ch=from.height,held=null;while(cw>w*2){var n=canvas(Math.round(cw/2),Math.round(ch/2));n.g.drawImage(c,0,0,n.c.width,n.c.height);free(held);held=n;c=n.c;cw=c.width;ch=c.height}var o=canvas(w,h);o.g.drawImage(c,0,0,w,h);free(held);return o}
+function open(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(function(){ok({i:i,end:function(){URL.revokeObjectURL(u);i.src=''}})},function(){URL.revokeObjectURL(u);no(why('unreadable'))})};i.onerror=function(){URL.revokeObjectURL(u);no(why('unreadable'))};i.src=u})}
+
+/* One photo made ready for the screen. A wide photo fills it, cut a little at the top and bottom, a little more at the
+   bottom, where faces are not. One that would lose more than a third, as an upright one would, is hung whole on a quiet
+   wall in its own color instead. Never made larger than it was. What the canvas writes holds no location or other notes. */
+function prepare(file){
+  if(/^video\//.test(file.type))return Promise.reject(why('video'));
+  return Promise.all([open(file),taken(file)]).then(function(got){
+    var pic=got[0],i=pic.i,w=i.naturalWidth,h=i.naturalHeight,ar=w/h,A=W/H,k,cw,ch,own,mean=[0,0,0],n;
+    var cut=Math.min(ar/A,A/ar)>=.66,room=cut?Math.min(w,h*A):Math.max(w,h*A);
+    if(!w||!h){pic.end();throw why('unreadable')}
+    if(Math.max(w,h)<1600||room<1280){pic.end();throw why('small')}
+    cw=Math.min(W,Math.floor(room/2)*2);ch=Math.round(cw*H/W);
+    // Its colors, and a print of it by which the TV knows a photo it already has.
+    own=shrink(i,64,64);var d=own.g.getImageData(0,0,64,64).data,a=0x811c9dc5,b=0x1b873593,c=w*31+h|0;for(n=0;n<d.length;n+=4){for(var q=0;q<3;q++){mean[q]+=d[n+q]/4096;a=Math.imul(a^d[n+q],16777619);b=Math.imul(b^d[n+q]+q,2654435761);b^=b>>>13;c=Math.imul(c+d[n+q],1597334677);c^=c>>>15}}free(own);
+    var print=[a,b,c].map(function(x){return('0000000'+(x>>>0).toString(16)).slice(-8)}).join(''),wall=hex(mean.map(function(x){return x*.3+12}));
+    var big=canvas(cw,ch);
+    if(cut){var sw=Math.min(w,h*A),sh=sw/A;big.g.drawImage(i,(w-sw)/2,(h-sh)*.42,sw,sh,0,0,cw,ch)}
+    else{k=Math.min(cw/w,ch/h);big.g.fillStyle=wall;big.g.fillRect(0,0,cw,ch);big.g.drawImage(i,Math.round((cw-w*k)/2),Math.round((ch-h*k)/2),Math.round(w*k),Math.round(h*k))}
+    pic.end();
+    var small=shrink(big.c,960,570),tiny=shrink(small.c,192,114),e=tiny.g.getImageData(0,0,192,114).data,lin=function(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+    function light(y0,y1,x0,x1){var s=0;for(var y=y0;y<y1;y++)for(var x=x0;x<x1;x++){var p=(y*192+x)*4;s+=.2126*lin(e[p])+.7152*lin(e[p+1])+.0722*lin(e[p+2])}return Math.min(1,Math.round(s/(y1-y0)/(x1-x0)*1000)/1000)}
+    var m=light(0,114,0,192),said={v:1,taken:got[1],tone:hex(mean),wall:wall,light:m>.3?'bright':m>.1?'dusk':'dark',lum:[light(3,15,8,40),light(3,15,150,186),light(88,110,8,66),light(88,110,126,184)],print:print};
+    free(tiny);
+    return Promise.all([jpeg(big.c,.87).then(function(x){return x.size>5500000?jpeg(big.c,.72):x}),jpeg(small.c,.84)]).then(function(r){free(big);free(small);return{said:said,big:r[0],small:r[1]}},function(x){free(big);free(small);throw x})})}
+
+/* The queue. One photo at a time, so a phone with little memory manages hundreds. Nothing leaves the queue until the TV
+   has it or it cannot be used, so a locked phone, a lost connection or a new code only makes it wait. */
+function run(){if(running||!queue.length||asking)return;running=true;draw();step().then(function(){running=false;draw();if(!queue.length)finish()})}
+function step(){
+  if(!queue.length||asking)return Promise.resolve();var job=queue[0];
+  return(job.ready?Promise.resolve(job.ready):prepare(job.file).then(function(r){job.ready=r;return call('POST','/have',{prints:[r.said.print]}).then(function(x){if(x.have.length)job.have=true;return r})}))
+  .then(function(r){if(job.have)return null;
+    var s=r.said;s.big=r.big.size;s.small=r.small.size;s.left=queue.length-1;return call('POST','/photo',new Blob([JSON.stringify(s)+'\n',r.big,r.small],{type:'application/octet-stream'}),90000)})
+  .then(function(x){waited=0;queue.shift();if(!x||x.already)twice++;done++;if(x)info=x;draw();if(done%6===0||!queue.length)list();return step()},
+  function(e){var w=e.why;
+    if(w==='full'||w==='no-space'){over=w;queue=[];return}
+    if(w==='code'||w==='closed'){again();return}
+    if(w&&w!=='busy'&&w!=='cut-off'&&w!=='not-saved'){left[w]=(left[w]||0)+1;total--;queue.shift();draw();return step()}
+    if(++waited>(w==='not-saved'?4:6)){if(w==='not-saved'){over=w;queue=[]}else{waited=0;again()}return}
+    if(!w||waited>1)$('hint').textContent='Waiting for the TV.';
+    return wait(Math.min(8000,500*Math.pow(2,waited))).then(step)})}
+function finish(){if(done||total===0)call('POST','/left',{left:0}).catch(function(){});say();list()}
+// A phone that was locked comes back to a request that will never be answered. Drop it and go on at once.
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;if(live&&Date.now()-live.at>8000)live.stop.abort();if(wakeUp)wakeUp();if(key&&!asking&&!running)list()});
+
+function choose(files){
+  files=[].slice.call(files).filter(function(f){return f.size&&!/^\./.test(f.name)&&(/^(image|video)\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|avif|gif|tiff?)$/i.test(f.name))});if(!files.length)return;
+  if(!running&&!queue.length){total=done=twice=0;left={};over=''}
+  total+=files.length;files.forEach(function(f){queue.push({file:f})});$('said').textContent='';run()}
+[$('files'),$('dir')].forEach(function(i){i.addEventListener('change',function(){choose(i.files);i.value=''})});
+if(!/iP(hone|ad|od)|Android/.test(navigator.userAgent)&&!navigator.maxTouchPoints){$('folder').dataset.may='1';$('folder').hidden=false}
+
+function say(){
+  var s=[],fresh=done-twice;if(fresh>0)s.push(many(fresh,'photo is','photos are')+' on the TV.');if(twice)s.push(many(twice,'was','were')+' already there.');
+  if(over==='full')s.push('Album holds '+info.limit+' photos and is full now. Take some off to make room for others.');
+  if(over==='no-space')s.push('The TV has no more room to spare. Take some photos off to make room for others.');
+  if(over==='not-saved')s.push('The TV could not save the rest. Try them again in a little while.');
+  if(left.small)s.push(many(left.small,'is','are')+' too small to look good on a TV.');
+  if(left.video)s.push(many(left.video,'is a video','are videos')+', and Album shows only photos.');
+  var other=Object.keys(left).reduce(function(n,k){return k==='small'||k==='video'?n:n+left[k]},0);if(other)s.push(many(other,'could','could')+' not be read on this phone.');
+  $('said').textContent=s.join(' ')}
+function draw(){
+  var on=queue.length>0;$('going').hidden=!on;$('choose').hidden=on;if($('folder').dataset.may)$('folder').hidden=on;
+  if(on){$('now').textContent='Sending '+Math.min(done+1,total)+' of '+total;$('bar').style.transform='scaleX('+(total?done/total:0)+')';if(!waited)$('hint').textContent='Keep this page open until they are all there.'}
+  var n=info.count;$('there').hidden=!n;$('count').textContent=many(n,'photo','photos')+' on the TV'+(n&&info.room<20?', with room for '+info.room+' more':'')}
+
+/* What is on the TV, and taking photos off it. */
+var listing=null,more=false;
+function list(){if(listing){more=true;return listing}return listing=call('GET','/list').then(function(x){
+  info=x;var grid=$('grid'),ids={},before=null;
+  x.photos.forEach(function(p){ids[p.id]=1;var b=shown[p.id];if(!b){b=shown[p.id]=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',p.title?'Photo from '+p.title:'Photo');b.onclick=function(){if(picked[p.id])delete picked[p.id];else picked[p.id]=1;b.setAttribute('aria-pressed',String(!!picked[p.id]));bar()};load.push([p.id,b])}
+    var at=before?before.nextSibling:grid.firstChild;if(at!==b)grid.insertBefore(b,at);before=b});
+  Object.keys(shown).forEach(function(id){if(!ids[id]){var im=shown[id].querySelector('img');if(im)URL.revokeObjectURL(im.src);shown[id].remove();delete shown[id];delete picked[id]}});bar();draw();thumbs()},
+  function(e){if((e.why==='code'||e.why==='closed')&&!running)again()}).then(function(){listing=null;if(more){more=false;return list()}})}
+var load=[],loading=false;
+function thumbs(){if(loading||!load.length)return;loading=true;var n=load.shift();(shown[n[0]]?call('GET','/photo/'+n[0]):Promise.reject()).then(function(b){var i=new Image();i.alt='';i.src=URL.createObjectURL(b);n[1].appendChild(i)},function(){}).then(function(){loading=false;thumbs()})}
+function bar(){var n=Object.keys(picked).length;$('take').hidden=!n;$('remove').disabled=false;$('remove').textContent='Take '+many(n,'photo','photos')+' off the TV'}
+$('remove').onclick=function(){$('remove').disabled=true;call('POST','/remove',{ids:Object.keys(picked)}).then(function(x){picked={};info=x;$('said').textContent=many(x.removed,'photo is','photos are')+' off the TV. The originals are untouched.';list()},function(e){bar();if(e.why==='code'||e.why==='closed'||!e.why)again();else $('said').textContent='That did not work. Try again.'})};
+
+/* The code. It comes with the QR code, or is typed. */
+function again(){asking=true;keep('');if(live)live=null;ask(queue.length?'The TV has closed its photo screen. Open it again and type the new code here, and the other '+many(queue.length,'photo','photos')+' will follow.':'The TV has closed its photo screen. Open it again and type the new code here.')}
+function ask(t){asking=true;$('in').hidden=$('take').hidden=true;$('ask').hidden=false;$('why').textContent=t||'Type the code on the TV.'}
+function enter(c){return call('POST','/enter',{code:c}).then(function(x){keep(x.key);inside()},function(e){
+  ask({wrong:'That is not the code on the TV. Look again and type it once more.',old:'That code has run out. Type the one on the TV now.',many:'Too many tries. Wait until the TV shows a new code.',busy:'Enough phones are sending photos just now. Try again in a minute.'}[e.why]||'The TV cannot be reached. Open its photo screen, and check that this phone is on the same Wi-Fi.')})}
+function inside(){asking=false;$('ask').hidden=true;$('in').hidden=false;$('code').value='';list();run()}
+$('form').onsubmit=function(e){e.preventDefault();var c=$('code').value;if(c.replace(/[^a-z0-9]/gi,'').length<6)return $('code').focus();enter(c)};
+function begin(){var c=(location.hash||'').slice(1);if(c){history.replaceState(null,'',location.pathname);return enter(c)}
+  if(key)return call('GET','/state').then(inside,function(){keep('');ask()});ask()}
+window.addEventListener('hashchange',begin);begin();
+})();
+</script></body></html>

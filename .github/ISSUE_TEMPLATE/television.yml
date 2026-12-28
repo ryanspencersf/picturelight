@@ -1,0 +1,39 @@
+name: I tried it on my TV
+description: It worked, partly worked, or did not. All three help.
+title: "TV: "
+labels: [television]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out your TV's address and serial number.
+  - type: input
+    id: model
+    attributes: {label: TV model, description: "On the TV: Settings, Support or General, About this TV. The long name.", placeholder: OLED65G1PUA}
+    validations: {required: true}
+  - type: input
+    id: webos
+    attributes: {label: webOS version, description: "The number the TV shows there, not its year.", placeholder: "6.3.1"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Gallery Home version}
+    validations: {required: true}
+  - type: dropdown
+    id: how
+    attributes: {label: "How did you put it on?", options: [The setup app, By hand]}
+    validations: {required: true}
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: Home opens when I press the button
+        - label: Apps open, and Home comes back afterward
+        - label: Connected devices show, with a live picture
+        - label: It stands in for the screensaver
+        - label: Moving around is smooth
+        - label: It still works after the TV was off overnight
+        - label: Pressing Home three times brings LG's Home back
+  - type: textarea
+    id: more
+    attributes: {label: "Anything else?", description: "What did not work, which remote you use, which other Home app was there before."}

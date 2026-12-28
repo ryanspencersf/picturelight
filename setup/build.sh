@@ -1,0 +1,28 @@
+#!/bin/bash
+# Make the apps that open with a double-click.   ./build.sh          both, into build/
+# Nothing is signed for other Macs, uploaded or sent; see README.md before giving one to anybody.
+set -e; cd "$(dirname "$0")"
+[ -d /Applications/Xcode.app ] && export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+python3 packages/build.py .build/packages
+swift build -c release --arch arm64 --arch x86_64 2>&1 | grep -E "error|warning: |Compiling|Build" | tail -3
+BIN=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)
+rm -rf build; mkdir -p build
+app() { # name, program, id, pages to leave out
+  local A="build/$1.app/Contents"; mkdir -p "$A/MacOS" "$A/Resources"; cp "$BIN/$2" "$A/MacOS/"; cp -R screens "$A/Resources/"; cp -R .build/packages "$A/Resources/packages"; cp -R licenses "$A/Resources/"; cp icon.icns "$A/Resources/"
+  for f in $4; do rm "$A/Resources/screens/$f"; done
+  cat > "$A/Info.plist" <<P
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>$1</string><key>CFBundleDisplayName</key><string>$1</string><key>CFBundleIdentifier</key><string>$3</string>
+<key>CFBundleExecutable</key><string>$2</string><key>CFBundleIconFile</key><string>icon</string><key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string><key>CFBundleVersion</key><string>1</string><key>LSMinimumSystemVersion</key><string>12.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSLocalNetworkUsageDescription</key><string>Gallery Home Setup finds your LG TV on your home network and puts Gallery Home on it.</string>
+</dict></plist>
+P
+}
+app "Gallery Home Setup" SetupApp home.gallery.setup "tv.html tv.js"
+app "Gallery Home Setup Practice" PracticeApp home.gallery.setup.practice ""
+cp "$BIN/PretendShell" "build/Gallery Home Setup Practice.app/Contents/MacOS/"
+du -sh build/*.app

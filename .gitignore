@@ -1,0 +1,16 @@
+# Yours, never anybody else's
+control/
+photos/
+my-photos/
+samples.json
+design/home-place.js
+tv-src/brand-marks.json
+# Made by the tools
+out*/
+try/
+tv-next/
+releases/
+*.ipk
+__pycache__/
+.DS_Store
+.claude/

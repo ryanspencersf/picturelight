@@ -1,0 +1,69 @@
+/* Shared by every direction. Runs on the TV's Chrome 79: no flex gap, no inset, no aspect-ratio.
+   Only transform and opacity move. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#0b0b0c;overflow:hidden}
+body{color:#fff;-webkit-font-smoothing:antialiased;font-family:"Geist",sans-serif}
+button{outline:0;border:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer}
+#frame{position:fixed;top:0;left:0;right:0;bottom:0;overflow:hidden;background:#000}
+#stage{position:absolute;top:0;left:0;width:1920px;height:1080px;transform-origin:0 0;background:#000}
+#stage>div{position:absolute}
+/* In a window that is not 16:9 the picture runs on past the stage. On the TV --bx and --by are 0. */
+.fill{top:calc(var(--by,0px)*-1);left:calc(var(--bx,0px)*-1);width:calc(1920px + 2*var(--bx,0px));height:calc(1080px + 2*var(--by,0px))}
+.fill .fill{top:0;left:0;width:100%;height:100%}
+.mark{display:block;flex:none;fill:currentColor}
+/* One corner for everything rectangular, in every theme: --radius. A ring or a panel around it is that plus its distance,
+   so the curves run parallel. A button that holds only an icon is round. */
+/* A picture covers everything behind it. Saying so spares the television from drawing what nobody can see. */
+.picture{background-color:#000}
+/* The app grid, the same in every theme. */
+.grid{position:absolute;will-change:transform;transition:opacity 220ms ease-out}
+/* A row that has gone up out of the way fades as one; one still far below is not drawn at all. */
+.rank{position:absolute;top:0;left:0;transition:opacity 160ms}
+.rank.away{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 160ms,visibility 0s 160ms}.rank.far{visibility:hidden}
+/* Every tile keeps a layer of its own, so a press redraws the two that change and nothing else. */
+.cell{position:absolute;top:0;left:0;will-change:transform;transition:opacity 180ms}
+.cell.gone{opacity:0;pointer-events:none;transition:opacity 170ms ease-in}
+.cell.lifted{z-index:3}
+.tile{position:relative;display:block;width:100%;height:100%;border-radius:var(--radius)}
+.tile>span{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
+.tile.focus{z-index:1}
+/* A device: its name until the live picture is there. It never changes size, because the TV draws that picture itself. */
+.tile.source{background:#16171b}.tile .source-name{flex-direction:column;color:#fff;font-family:"Geist",sans-serif;font-size:27px;line-height:34px;font-weight:500;transition:opacity 160ms}.tile .source-name b{font-weight:500}.tile .source-name small{font-size:22px;line-height:28px;font-weight:400;opacity:.62}
+.tile.source.live{background:transparent}.tile.source.live .source-name{opacity:0}
+.tile.source::before{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border:4px solid #fff;border-radius:calc(var(--radius) + 10px);opacity:0;z-index:1}.tile.source.focus::before{opacity:1}
+/* The clock and the icons are small layers of their own: otherwise they take one the size of the screen between them. */
+#stage>.now,#stage>.controls,#stage>.when,#stage>.tools,#stage>.time,#stage>.status{will-change:opacity}
+/* Words turn near-black where what is behind them is too bright for white. */
+.inkable{transition:color 400ms,opacity 220ms}.inked{color:#15161a!important;text-shadow:none!important}
+/* Where neither color reads everywhere, white is kept and given a soft edge. */
+.held{text-shadow:0 0 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45)}.held svg{filter:drop-shadow(0 0 5px rgba(0,0,0,.55))}
+/* On its own light circle a dark icon needs no help. */
+.held .focus,.held.focus{text-shadow:none}.held .focus svg,.held.focus svg{filter:none}
+.weather{opacity:.86!important}
+.asleep *{animation-play-state:paused!important}
+/* What is playing, hung from the left of the icons, in the same face and size as the clock. */
+.original{--np:32px}.sfumato,.pleinair{--np:33px;--np-weight:400}.listening{--np:28px}.almanac{--np:var(--small);--np-weight:400}
+#stage .np{position:absolute;right:100%;top:0;width:auto;height:100%;margin:0 22px 0 0;padding:0 24px;border-radius:40px;display:flex;align-items:center;font-family:inherit;font-size:var(--np,28px);letter-spacing:inherit;line-height:1;white-space:nowrap;opacity:1;transform-origin:100% 50%}
+#stage .np svg{flex:none;width:24px;height:24px;margin:0 14px 0 0;fill:currentColor;stroke:none}
+#stage .np b,#stage .np i{overflow:hidden;text-overflow:ellipsis;line-height:1.400;font-style:normal;font-weight:var(--np-weight,500);max-width:380px}#stage .np i{font-weight:400;opacity:.72;margin-left:14px;max-width:240px}
+/* While one tile is being moved the rest step back a little, so it is plain which is in hand. */
+.moving .cell:not(.lifted){opacity:.62}
+.resting .grid{opacity:0;pointer-events:none;transition:opacity 380ms ease-in-out}
+#menu{z-index:8;width:420px;padding:10px;border-radius:calc(var(--radius) + 10px);background:rgba(18,18,20,.97);box-shadow:0 0 0 1px rgba(255,255,255,.08);font-family:"Geist",sans-serif;opacity:0;visibility:hidden;transform:scale(.9);transition:transform 160ms ease-in,opacity 110ms,visibility 0s 160ms}
+.asking #menu{opacity:1;visibility:visible;transform:none;transition:transform 220ms cubic-bezier(.2,.9,.3,1.080),opacity 110ms}
+#menu button{display:block;width:100%;height:66px;padding:0 24px;border-radius:var(--radius);font-size:27px;text-align:left;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .focus{background:#fff;color:#101113}
+#note{z-index:8;left:50%;top:70px;padding:15px 28px;border-radius:32px;background:rgba(18,18,20,.94);color:#fff;font:400 26px/34px "Geist",sans-serif;white-space:nowrap;opacity:0;transform:translate(-50%,-14px);transition:transform 240ms cubic-bezier(.2,.8,.2,1),opacity 180ms;pointer-events:none}
+#note.on{opacity:1;transform:translate(-50%,0)}
+#frame{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.icon{display:block;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.icon.solid{fill:currentColor;stroke:none}
+.clock{font-variant-numeric:tabular-nums}
+.weather{opacity:.62;margin-left:.6em}
+/* The app's own color covers the screen at once, hiding the second or so the app takes to start. */
+#launch{z-index:9;opacity:0;visibility:hidden;transform-origin:0 0}
+#launch.on{opacity:1;visibility:visible;transition:transform 340ms cubic-bezier(.3,0,.1,1)}
+#launch.done{transition:opacity 240ms}
+#launch-mark{z-index:10;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.86);pointer-events:none}
+#launch-mark.on{opacity:1;transform:none;transition:opacity 200ms 140ms,transform 420ms 120ms cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){#stage *{transition-duration:1ms!important;transition-delay:0s!important}}

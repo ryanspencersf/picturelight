@@ -1,0 +1,10 @@
+{
+  "why": "What 'quick' means for this Home on the LG G1. A release that misses a hard target is refused.",
+  "firstPaintMs": 1000,
+  "sidewaysFps": 45,
+  "rowsFps": 35,
+  "worstFrameMs": 250,
+  "slowerThanInstalledPercent": 15,
+  "codeKB": 700,
+  "startRequestsLocalOnlyScripts": true
+}

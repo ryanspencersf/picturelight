@@ -1,0 +1,4 @@
+#!/bin/bash
+# Run a command on the TV. The key is the TV's own developer key; where it lives is in control/, never in git.
+D="$(cd "$(dirname "$0")/.." && pwd)"; . "$D/control/tv.conf"
+exec ssh -F /dev/null -i "$TV_KEY" -p 9922 -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=10 -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$D/control/known_hosts" -o LogLevel=ERROR -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedKeyTypes=+ssh-rsa "prisoner@$TV_HOST" "$@"

@@ -1,0 +1,24 @@
+/* Sfumato: the picture is the home screen. A press brings one row of apps to its foot; going down carries the
+   rest up over the picture while it falls out of focus behind them. */
+.sfumato{font-family:"Newsreader",Georgia,serif;color:#f6f0e4}
+.sfumato .gallery{z-index:0}
+.sfumato .picture{position:absolute;top:0;left:0;width:100%;height:100%;background-size:cover}
+/* Small pictures, softened once and stretched. Fading one in costs a fraction of a live blur. */
+.sfumato .soft{opacity:0;will-change:opacity;transition:opacity var(--soften) cubic-bezier(.35,0,.3,1) var(--wait,0ms)}
+.sfumato .soft canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.sfumato .shade{left:calc(var(--bx,0px)*-1);width:calc(1920px + 2*var(--bx,0px));opacity:var(--shade);will-change:opacity;transition:opacity 240ms ease-out}
+.sfumato .foot{bottom:calc(var(--by,0px)*-1);height:calc(540px + var(--by,0px));background:linear-gradient(to top,rgba(6,7,9,.92),rgba(6,7,9,.7) 32%,rgba(6,7,9,.32) 64%,rgba(6,7,9,0))}
+.sfumato .head{top:calc(var(--by,0px)*-1);height:calc(281px + .52*var(--by,0px));background:linear-gradient(to bottom,rgba(6,7,9,.82),rgba(6,7,9,.5) 38.500%,rgba(6,7,9,0))}
+.sfumato .when,.pleinair .when{left:96px;top:78px;font-size:33px;line-height:44px;transition:opacity 220ms}
+.sfumato .tools,.pleinair .tools{right:82px;top:68px;display:flex;transition:opacity 220ms}
+.sfumato .tools button,.pleinair .tools button{width:64px;height:64px;margin-left:22px;border-radius:32px;display:flex;align-items:center;justify-content:center;opacity:.8;transition:opacity 120ms,background-color 120ms}
+.sfumato .tools .focus,.pleinair .tools .focus{opacity:1;background:#f6f0e4;color:#1a1714}
+/* The lit card covers the mark beneath it, so only one thing has to fade. */
+.sfumato .tile .lit,.pleinair .tile .lit{background:#f6f0e4;opacity:0}
+.sfumato .tile.focus .lit,.pleinair .tile.focus .lit{opacity:1}
+/* The apps go first, then the picture comes back into focus, then its label. Coming back is all at once. */
+.sfumato.resting .when,.sfumato.resting .tools,.pleinair.resting .when,.pleinair.resting .tools{opacity:0;pointer-events:none;transition:opacity 380ms ease-in-out}
+.sfumato.resting .shade{opacity:0;transition:opacity 900ms ease-in-out}
+.sfumato.resting .soft{transition:opacity 900ms ease-in-out}
+.sfumato .corner{left:96px;bottom:90px;font-size:var(--title);line-height:1.300;color:#fff;opacity:0;transition:opacity 120ms;text-shadow:0 0 14px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.7)}
+.sfumato .corner i{margin-right:.5em}.sfumato .corner.on{opacity:.95;transition:opacity 700ms ease-out}

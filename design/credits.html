@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pictures and credits</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&display=swap">
+<style>body{margin:0;background:#101012;color:#e8e8ea;font:16px/1.550 "Geist",sans-serif}main{max-width:860px;margin:0 auto;padding:56px 20px 96px}h1{margin:0 0 8px;font-size:30px;line-height:1.200;font-weight:500}h2{margin:52px 0 12px;font-size:19px;font-weight:500}p,li{color:#b8b8be}a{color:#e8e8ea;text-underline-offset:3px;text-decoration-color:#66666c}ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid #232327}li a{flex:1 1 260px;margin-right:16px}li span{flex:1 1 240px}li em{font-style:normal;color:#85858c;flex:none;width:120px}</style></head>
+<body><main><h1>Pictures and credits</h1><p><a href="./">Back to the home screens</a></p>
+<h2>Paintings and prints</h2><ul id="painting"></ul><h2>Photographs</h2><ul id="photograph"></ul>
+<h2>Covers in Encore</h2><ul id="cover"></ul>
+<h2>The sky in Plain Air and Almanac</h2><p>Stars: Yale Bright Star Catalogue. Planets: NASA JPL approximate elements. Weather: <a href="https://open-meteo.com/">Open-Meteo</a>, CC BY 4.0, and when it is out of reach <a href="https://api.met.no/">MET Norway</a>, CC BY 4.0. Finding a town: Open-Meteo, with place names from <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0, and <a href="https://www.geojs.io/">GeoJS</a>. The hills of a town you choose: Copernicus DEM through Open-Meteo. Skylines of the other places: Mapzen Terrain Tiles on AWS, from USGS 3DEP, SRTM, GMTED2010, ETOPO1 and other public sources.</p>
+<h2>Samples</h2><p>The music and the history of what was watched in Encore are made up for the demonstration. No app opens and nothing is played.</p>
+<h2>Type and marks</h2><p>Geist, Newsreader, Hanken Grotesk and Instrument Serif, under the SIL Open Font License. App names and logos belong to their owners and are here only to show how a home screen would look; none of them has endorsed this. Marks from Simple Icons and Wikimedia Commons.</p>
+</main><script src="marks.js"></script><script src="library.js"></script><script>
+function put(id,a){var l=document.createElement('li'),t=document.createElement('a'),b=document.createElement('span'),c=document.createElement('em');t.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.file.replace(/ /g,'_'));t.textContent=a.title;b.textContent=a.artist+', '+(a.kind?a.place:a.year);c.textContent=a.licence||'Public domain';l.appendChild(t);l.appendChild(b);l.appendChild(c);document.getElementById(id).appendChild(l)}
+ART.forEach(function(a){put(a.kind,a)});[5,7,8,3].forEach(function(i){put('cover',COVERS[i])});
+</script></body></html>

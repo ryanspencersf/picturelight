@@ -1,0 +1,37 @@
+name: checks
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04        # Google Chrome is part of this image
+    timeout-minutes: 30
+    env:
+      HANDS: 3                   # three browsers at a time, for a small computer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: python3 -m pip install --user --break-system-packages pillow
+      - run: google-chrome --version
+      - name: Private things
+        run: node checks/private.js
+      - name: Build
+        run: python3 -I build-home.py out com.local.galleryhome 0.0.0 "Gallery Home"
+      - name: Code
+        run: node checks/lint.js out
+      - name: Words
+        run: node checks/words.js design tv-src album setup docs README.md CREDITS.md ROADMAP.md COMPATIBILITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md
+      - name: Home, against a pretend TV
+        run: node checks/test-home.js out
+      - name: Lights
+        run: node lights/test.js
+      - name: Family photos
+        run: node album/checks/test.js
+      - name: The other helper
+        run: node --test own-helper/test/controller.test.js own-helper/test/files.test.js

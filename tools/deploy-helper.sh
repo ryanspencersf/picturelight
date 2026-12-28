@@ -1,0 +1,6 @@
+#!/bin/bash
+# deploy-helper.sh <helper.ipk> : stop the Home Helper with its own command, install, start it again.
+cd "$(dirname "$0")/.." || exit 1; T=tools/tv; D=/media/developer/apps/usr/palm/applications/com.local.nativehome/state
+$T "echo '{\"cmd\":\"stop\"}' > $D/control.json; i=0; while [ \$i -lt 15 ]; do tail -1 $D/controller.log | grep -q controller-exit && break; sleep 1; i=\$((i+1)); done; echo '{}' > $D/control.json; tail -1 $D/controller.log | grep -q controller-exit" </dev/null || { echo "helper did not stop"; exit 1; }
+tools/install.sh "$1" com.local.nativehome || echo "INSTALL FAILED; starting what is there"
+$T "luna-send-pub -n 1 luna://com.webos.applicationManager/launch '{\"id\":\"com.local.nativehome\",\"params\":{\"nativeHomeStart\":true,\"nativeHomePanel\":true}}' </dev/null; sleep 14; tail -8 $D/controller.log | cut -c1-170; sha256sum ${D%/state}/native.js" </dev/null
