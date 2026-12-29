@@ -13,3 +13,5 @@
 - 2026-12-28 **1.1.10** Quicker between apps and Home; LG's extras are left out from the start (trial: not timed before it went on)
 - 2026-12-28 **1.2.0** Six new themes: Tondo, Edo, Folio, Luna, Terra and Cabinet; quicker everywhere (trial: not timed before it went on)
 - 2026-12-28 **1.2.1** Terra, Luna and Edo have screensavers of their own; no pause when an app is first chosen; a resting picture asks far less of the TV (trial: not timed before it went on)
+- 2026-12-29 **1.2.2** The name is Picturelight; Terra swings away and Earth rises under the stars; Folio keeps its paper when it is left alone (trial: not timed before it went on)
+- 2026-12-29 **1.2.3** Terra has the real weather: the last day of clouds passes over Earth, night crosses it, and it comes to rest at now (trial: not timed before it went on)

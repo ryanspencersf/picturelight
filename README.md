@@ -12,7 +12,7 @@ There are no ads, no account and nothing to pay. It goes on without rooting the 
 
 ## Install
 
-**This is early.** It has run on one television, an LG G1 from 2021. The setup app has passed its tests on a pretend TV, and nobody has used it on a real one yet. Read [what is not proven](#what-is-not-proven) first.
+**This is early, and the download is for people who want to help test it.** It has run on one television, an LG G1 from 2021. The setup app has passed its tests on a pretend TV, and nobody has used it on a real one yet. Read [what is not proven](#what-is-not-proven) first.
 
 You need an LG TV from 2021 or later (webOS 6 or newer), a Mac on the same home network, and a free LG account.
 
@@ -56,7 +56,7 @@ You need an LG TV from 2021 or later (webOS 6 or newer), a Mac on the same home 
 
 ![Luna: a crescent Moon, with a list of apps in the dark beside it](docs/pictures/luna.jpg)
 
-**Terra.** Earth, with day and night where they really are and your town in view.
+**Terra.** Earth with its real clouds, night crossing it, and your town as a light. Left alone, the last day of weather passes over it.
 
 ![Terra: Earth with evening crossing America, and a list of apps](docs/pictures/terra.jpg)
 
@@ -100,6 +100,7 @@ The apps, photos and settings on your TV stay there. To draw the sky and the pic
 |---|---|---|
 | [Open-Meteo](https://open-meteo.com) | Weather, finding a town, the height of the hills around it | Your town's position to about a mile, or the postal code set on the TV |
 | [MET Norway](https://api.met.no) | Weather, when Open-Meteo does not answer | The same position |
+| [NASA GIBS](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) | The clouds over Earth, in Terra | Which hours, and your internet address |
 | [GeoJS](https://www.geojs.io) | A first guess at your town, if the TV has no postal code | Your internet address |
 | [Wikimedia Commons](https://commons.wikimedia.org) | The pictures | Which picture, and your internet address |
 

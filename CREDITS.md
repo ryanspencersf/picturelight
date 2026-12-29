@@ -28,7 +28,7 @@ Six themes bring their own pictures, in `design/art/`, all from works in the pub
 - **Edo:** six of the *Hundred Famous Views of Edo* by Utagawa Hiroshige, 1857 and 1858, most from the National Diet Library of Japan, through Wikimedia Commons.
 - **Folio:** twelve plates from Pierre-Joseph Redouté's *Choix des plus belles fleurs*, one from Duhamel's *Traité des arbres et arbustes* and one from Michaux's *North American Sylva*.
 - **Luna:** drawn from NASA's maps of the Moon.
-- **Terra:** NASA's Blue Marble and Black Marble, and clouds seen by the NOAA-20 satellite.
+- **Terra:** NASA's Blue Marble and Black Marble. Its clouds come from NOAA's GOES East and GOES West satellites, through NASA's GIBS, while it runs.
 
 Nobody has checked each statement on Commons, or the law of each country. NASA's pictures are free to use, and NASA endorses nothing here.
 

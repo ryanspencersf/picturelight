@@ -46,7 +46,7 @@ var Settings=(function(){
     areas.push({name:'Credits',rows:[],read:[
       ['Weather','Data by Open-Meteo.com, or based on data from MET Norway, both CC BY 4.0'],
       ['Finding your town','Open-Meteo with place names from GeoNames, CC BY 4.0, and GeoJS'],
-      ['Stars and planets','Yale Bright Star Catalogue, NASA JPL'],
+      ['Stars, planets, Earth','Yale Bright Star Catalogue, NASA. Clouds from NOAA’s GOES'],
       ['Hills and mountains','Copernicus DEM GLO-90 through Open-Meteo. Mapzen Terrain Tiles: 3DEP, GMTED2010 and SRTM courtesy of the U.S. Geological Survey, ETOPO1 from NOAA'],
       ['Pictures','From Wikimedia Commons, each named when it is shown'],
       ['Typefaces','Geist, Newsreader, Hanken Grotesk and Instrument Serif, SIL Open Font License'],

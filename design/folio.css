@@ -1,9 +1,10 @@
 /* Folio: every app is on the page from the start, and the plant lies over them. */
 .folio{font-family:"EB Garamond",serif;--radius:4px;--mark:#1d1c1a;--plate:#1d1c1a;--on:#f1ece2;background:#121512!important;color:#1d1c1a;transition:color 380ms}
 .folio .page{background:#f1ece2}.folio .dim{background:#121512;opacity:0;transition:opacity 420ms ease-in-out;will-change:opacity}
-.folio.dark .dim,.folio.resting .dim{opacity:1}.folio.dark,.folio.resting{color:#ded8ca;--mark:#ded8ca}.folio.dark{--plate:#ded8ca;--on:#121512}
+/* Only the time of day decides whether the page is light or dark. Being left alone never does. */
+.folio.dark .dim{opacity:1}.folio.dark{color:#ded8ca;--mark:#ded8ca}.folio.dark{--plate:#ded8ca;--on:#121512}
 .folio .plant{top:0;will-change:transform;z-index:1;pointer-events:none;transition:opacity 360ms}.folio .size{position:absolute;top:0;left:0;width:100%;height:100%;transition:opacity 420ms}.folio .size .sheet{position:absolute;top:0;left:0;width:100%;height:100%;background-size:100% 100%}
-.folio.dark .size,.folio.resting .size{opacity:.88}
+.folio.dark .size{opacity:.88}
 .folio .when{left:92px;bottom:70px;z-index:2}.folio .when .clock{display:block;font-size:112px;line-height:116px;letter-spacing:-.02em}.folio .when small{transition:opacity 360ms;display:block;margin:2px 0 0 5px;font-style:italic;font-size:34px;line-height:44px;opacity:.72}
 .folio .doors{left:1688px;top:86px;z-index:2}.folio .doors .focus{background:#1d1c1a;color:#f1ece2}.folio.dark .doors .focus{background:#ded8ca;color:#121512}
 .folio .tile{color:inherit}.folio .tile .over{background:#1d1c1a;color:#f1ece2}.folio.dark .tile .over{background:#ded8ca;color:#121512}
