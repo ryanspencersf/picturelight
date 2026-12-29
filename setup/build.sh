@@ -4,7 +4,7 @@
 set -e; cd "$(dirname "$0")"
 [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 python3 packages/build.py .build/packages
-swift build -c release --arch arm64 --arch x86_64 2>&1 | grep -E "error|warning: |Compiling|Build" | tail -3
+swift build -c release --arch arm64 --arch x86_64 -Xswiftc -file-prefix-map -Xswiftc "$PWD=." 2>&1 | grep -E "error|warning: |Compiling|Build" | tail -3
 BIN=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)
 rm -rf build; mkdir -p build
 app() { # name, program, id, pages to leave out
@@ -25,6 +25,8 @@ P
 app "Picturelight Setup" SetupApp home.gallery.setup "tv.html tv.js"
 app "Picturelight Setup Practice" PracticeApp home.gallery.setup.practice ""
 cp "$BIN/PretendShell" "build/Picturelight Setup Practice.app/Contents/MacOS/"
+# The folders of the computer it was built on stay out of what other people get.
+for f in build/*.app/Contents/MacOS/*; do strip -S -x "$f" 2>/dev/null; ! grep -qaF "$HOME/" "$f" || { echo "$f still names a folder on this computer"; exit 1; }; done
 # Sealed whole, so that a downloaded copy is only from an unknown developer to macOS, and not damaged.
 for a in build/*.app; do codesign --force --deep -s - "$a" && codesign --verify --deep --strict "$a"; done
 du -sh build/*.app
