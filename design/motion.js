@@ -5,6 +5,7 @@
    page: rows moving, on the same spring as the tile so the two read as one movement.
    arrange: tiles making room for one another.
    arrive: the apps coming up over the picture, and the same path back down.
+   glide: something large going to its place on the wall, when nobody is waiting for it.
    drift: a few pixels for the panel's sake while nobody is choosing, too slow to notice. */
 window.Motion=(function(){
   'use strict';
@@ -19,11 +20,11 @@ window.Motion=(function(){
     target=[].concat(target);var old=el[KEY],now={x:target,v:target.map(function(){return 0})};
     if(old){if(!still&&old.to.join()===target.join())return;
       var t=old.run&&old.run.playState==='running'?(old.run.currentTime||0)/1000:-1;now=t<0?{x:old.to,v:now.v}:at(old,t)}
-    var ms=kind==='drift'?5000:kind==='arrive'?feel.arrive:kind==='arrange'?feel.arrange:holding?feel.held:kind==='lose'?feel.release:feel.speed;
+    var ms=kind==='drift'?5000:kind==='glide'?1500:kind==='arrive'?feel.arrive:kind==='arrange'?feel.arrange:holding?feel.held:kind==='lose'?feel.release:feel.speed;
     var m=el[KEY]={from:now.x,v:now.v,to:target,w:2*Math.PI/(ms/1000),z:holding||kind!=='gain'?1:1-Math.min(.6,feel.bounce)};
     el.style.transform=write[how](target);
     if(old&&!still&&!calm&&el.animate){
-      var small=how==='scale'?.0004:.25,frames=[],step=kind==='drift'?.1:1/60,quiet=0,i=0;
+      var small=how==='scale'?.0004:.25,frames=[],step=kind==='drift'?.1:kind==='glide'?1/30:1/60,quiet=0,i=0;
       for(;i<90&&quiet<3;i++){var p=at(m,i*step),far=0;frames.push({transform:write[how](p.x)});p.x.forEach(function(v,n){far=Math.max(far,Math.abs(v-target[n]))});quiet=far<small?quiet+1:0}
       frames.push({transform:write[how](target)});
       m.run=el.animate(frames,{duration:(frames.length-1)*step*1000,easing:'linear'})}
@@ -47,24 +48,31 @@ window.Motion=(function(){
     if(calm||!layer.animate)return done();
     layer.animate([{opacity:0},{opacity:1}],{duration:ms,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=done}
 
-  /* The slow push into a picture. It gathers speed when the icons have gone and eases to a stop when they
-     come back, instead of starting and stopping dead. It moves about a pixel a second, so fifteen steps a second look
-     the same as sixty, and save the television three quarters of the work. */
-  var drifts=[],rate=0,wanted=0,ramp=0;
+  /* Whatever goes on by itself for hours: the slow push into a picture, cloud, glints, the shimmer of stars. It is so slow that fifteen steps a second
+     look the same as sixty. One clock moves all of it, all at once, so the television puts the screen together fifteen times a second and rests
+     in between, or thirty while rain or snow falls. Left to itself a browser would work through every frame, even those where nothing moves. */
+  var TICK=1000/15,slow=[],clock=0,pace=0,odd=false;
+  function beat(){if(document.hidden){clearInterval(clock);clock=0;return}slow=slow.filter(function(s){return!s.over&&s.el.isConnected});var quick=slow.some(function(s){return s.quick});odd=!odd;if(quick!==(pace<TICK))wind();var now=performance.now(),any=false;
+    if(changing){var t=Math.min(1,(now-changing.at)/changing.ms);rate=changing.from+(wanted-changing.from)*t;if(t===1)changing=null}
+    slow.forEach(function(s){var by=s.drift?rate:s.held?0:1;if(!by)return;any=true;if(s.quick)s.run.currentTime+=TICK/2;else if(!quick||odd)s.run.currentTime+=TICK*by});if(!any&&!changing){clearInterval(clock);clock=0}}
+  function wind(){var p=slow.some(function(s){return s.quick})?TICK/2:TICK;if(document.hidden||clock&&p===pace)return;clearInterval(clock);pace=p;clock=setInterval(beat,p)}
+  document.addEventListener('visibilitychange',wind);
+  // at: how far round it begins, 0 to 1.
+  function slowly(el,frames,how,at){how.iterations=Infinity;var s={el:el,run:el.animate(frames,how),held:false,over:false,quick:how.quick};s.run.pause();s.run.currentTime=(at||0)*how.duration;slow.push(s);wind();
+    s.cancel=function(){s.over=true;s.run.cancel()};s.pause=function(){s.held=true};s.play=function(){s.held=false;wind()};s.at=function(){return(s.run.currentTime||0)/how.duration%1};return s}
+  /* The push gathers speed when the icons have gone and eases to a stop when they come back, instead of starting and stopping dead. */
+  var rate=0,wanted=0,changing=null;
   function drift(layer,to,seconds){
     if(calm||!layer.animate||to<=1)return;
-    var a=layer.animate([{transform:'scale(1)',easing:'steps('+seconds*15+')'},{transform:'scale('+to+')'}],{duration:seconds*1000,iterations:Infinity,direction:'alternate',easing:'ease-in-out'});
-    drifts=drifts.filter(function(d){return d.layer.isConnected});drifts.push({layer:layer,run:a});a.playbackRate=rate||.0001;if(!rate)a.pause()}
-  function flow(on){wanted=on?1:0;cancelAnimationFrame(ramp);var from=rate,start=performance.now(),ms=on?2400:320;
-    drifts=drifts.filter(function(d){return d.layer.isConnected});
-    if(on)drifts.forEach(function(d){d.run.playbackRate=rate||.0001;d.run.play()});
-    (function step(){var t=Math.min(1,(performance.now()-start)/ms);rate=from+(wanted-from)*t;
-      drifts.forEach(function(d){if(rate>0)d.run.playbackRate=rate;else d.run.pause()});if(t<1)ramp=requestAnimationFrame(step)})()}
+    // Kept as it was drawn: otherwise the whole picture is drawn afresh at its new size when the drift stops, just as someone picks up the remote.
+    layer.style.willChange='transform';
+    slowly(layer,[{transform:'scale(1)'},{transform:'scale('+to+')'}],{duration:seconds*1000,direction:'alternate',easing:'ease-in-out'}).drift=true}
+  function flow(on){wanted=on?1:0;changing={from:rate,at:performance.now(),ms:on?2400:320};wind()}
   // Out of sight: everything stops where it is.
-  function halt(){cancelAnimationFrame(ramp);rate=wanted=0;drifts.forEach(function(d){d.run.pause()})}
+  function halt(){rate=wanted=0;changing=null}
   document.addEventListener('keydown',key,true);
   document.addEventListener('keyup',function(){holding=false;lastKey=''},true);
-  return{feel:feel,to:to,dissolve:dissolve,release:release,drift:drift,flow:flow,halt:halt,woke:woke,spent:spent,
+  return{feel:feel,to:to,dissolve:dissolve,release:release,drift:drift,slowly:slowly,flow:flow,halt:halt,woke:woke,spent:spent,
     // Puts things in place without moving them, for changes nobody can see.
     still:function(f){still=true;f();still=false},press:function(el,size){to(el,1+(size-1)*.35,'lose','scale')}}
 })();

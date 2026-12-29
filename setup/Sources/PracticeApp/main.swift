@@ -6,7 +6,7 @@ import SetupUI
 
 let resources = Bundle.main.resourceURL!, host = AppHost.shared
 var window: SetupWindow?, set: PageWindow?, tv: PretendTV?
-let vault = Vault(folder: FileManager.default.temporaryDirectory.appendingPathComponent("Gallery Home Setup practice \(getpid())"))
+let vault = Vault(folder: FileManager.default.temporaryDirectory.appendingPathComponent("Picturelight Setup practice \(getpid())"))
 host.start = {
     let shell = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("PretendShell"), screens = resources.appendingPathComponent("screens")
     guard let t = try? PretendTV(shell: shell) else { let a = NSAlert(); a.messageText = "The pretend TV did not start"; a.runModal(); return NSApp.terminate(nil) }

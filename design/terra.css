@@ -1,0 +1,8 @@
+/* The person's own town: one small light, brighter than any city. By day it has a little dark around it, so it is not lost among clouds. */
+.terra .globe{left:0;top:0;width:100%;height:100%}.terra .view{position:absolute;left:0;top:0;width:100%;height:100%;transition:opacity 500ms}.terra .view canvas{position:absolute}
+/* Left alone: seen from orbit. It comes up slowly over everything but the clock, and goes at once when the remote is picked up. */
+.terra .orbit{left:0;top:0;width:100%;height:100%;background:#000;opacity:0;transition:opacity 320ms ease-out;will-change:transform,opacity;transform-origin:50% 60%;z-index:1;pointer-events:none}.terra .orbit.on{opacity:1;transition:opacity 1800ms ease-in-out}.terra .stars,.luna .stars{position:absolute;left:0;top:0;width:100%;height:100%}
+.terra .spot{position:absolute;left:-60px;top:-60px;width:120px;height:120px;transition:opacity 500ms}.terra .spot i,.terra .spot b{position:absolute;top:0;left:0;width:100%;height:100%}
+.terra .spot i:first-child{background:radial-gradient(circle,rgba(4,8,20,.72) 0,rgba(4,8,20,.52) 12px,rgba(4,8,20,.18) 24px,rgba(4,8,20,0) 38px)}
+.terra .spot i+i{background:radial-gradient(circle,rgba(255,214,150,.95) 0,rgba(255,186,100,.45) 9px,rgba(255,170,80,.16) 24px,rgba(255,160,64,0) 56px)}
+.terra .spot b{background:radial-gradient(circle,#fffaf0 0,#fff4dc 3.500px,rgba(255,206,130,.9) 5px,rgba(255,180,90,0) 8px)}

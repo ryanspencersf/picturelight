@@ -1,6 +1,6 @@
-# Gallery Home Setup
+# Picturelight Setup
 
-A small Mac app that puts Gallery Home on an LG TV, one step at a time, and takes it off again. Why it is built this way: [PLAN.md](PLAN.md).
+A small Mac app that puts Picturelight on an LG TV, one step at a time, and takes it off again. Why it is built this way: [PLAN.md](PLAN.md).
 
 ## Open it
 
@@ -8,8 +8,8 @@ A small Mac app that puts Gallery Home on an LG TV, one step at a time, and take
 
 makes two apps in `build/`:
 
-- **Gallery Home Setup Practice** has a pretend TV beside it. Click through everything here, including what goes wrong. It can reach nothing but this Mac, and forgets everything when it closes.
-- **Gallery Home Setup** is the real one. It touches the network only after Start, and changes a TV only after "Put Gallery Home on this TV".
+- **Picturelight Setup Practice** has a pretend TV beside it. Click through everything here, including what goes wrong. It can reach nothing but this Mac, and forgets everything when it closes.
+- **Picturelight Setup** is the real one. It touches the network only after Start, and changes a TV only after "Put Picturelight on this TV".
 
 `./test.sh` runs every step, failure and undo against the pretend TV, and presses the real buttons in the real pages (about five minutes; pictures of each screen land in `.build/shots`).
 
@@ -17,7 +17,7 @@ Building needs Xcode, and `home-helper-0.11.22-original.ipk` in the folder above
 
 ## What it keeps
 
-In `~/Library/Application Support/Gallery Home Setup`, open only to the person's own account: the TV's address, name and identity, the key that opens its Developer Mode, and the town if one was given. "Forget this TV" and a finished undo delete the folder. The passphrase is used once in memory and never written. There is no log.
+In `~/Library/Application Support/Picturelight Setup`, open only to the person's own account: the TV's address, name and identity, the key that opens its Developer Mode, and the town if one was given. "Forget this TV" and a finished undo delete the folder. The passphrase is used once in memory and never written. There is no log.
 
 "Tell someone what happened" writes one text file, shows all of it first, and saves it only where the person says. Nothing is sent. What may go in is a short list in `Report.swift`: versions, model, firmware, free space, pages and problems, LG's own remote names, and the helper's known events. Names, town, addresses, key, passphrase, serial number and which apps were open stay out, and the text is searched once more before it is shown.
 
@@ -47,7 +47,7 @@ On the owner's TV this app replaces their Home with the public one, which has no
 - Whether that TV keeps the helper's last words after a restart. The app compares them with how long the TV has been on.
 - The words LG uses on its screens, which change between years.
 
-After three quick presses of Home the helper stays off, and nothing on the TV turns it on again. The done screen sends people back to this app for that. A line in Gallery Home's own settings would be better.
+After three quick presses of Home the helper stays off, and nothing on the TV turns it on again. The done screen sends people back to this app for that. A line in Picturelight's own settings would be better.
 
 ## Credit
 

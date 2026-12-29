@@ -1,5 +1,5 @@
 The files in this folder come from the Home Helper 0.11.22 of "Clean Your TV",
-by Razdva122 and contributors, and were changed for Gallery Home:
+by Razdva122 and contributors, and were changed for Picturelight:
 https://github.com/Razdva122/clean-your-tv-lg-webos
 They are that project's compiled files, not its source. Its authors have not
 endorsed this copy. What was changed is in setup/packages/helper-notice.txt.

@@ -17,11 +17,18 @@ Learned from, with nothing copied: [Couch TV](https://github.com/Seagey/couch-tv
 
 ## Type
 
-Geist, Hanken Grotesk, Instrument Serif and Newsreader, by their Project Authors, under the SIL Open Font License 1.1. The files are compressed web versions, otherwise unchanged as far as we know. Each license is in `tv-src/fonts/licenses/` and travels with the fonts into every built Home, and into the setup app.
+EB Garamond, Figtree, Geist, Hanken Grotesk, Instrument Serif, Jost, Newsreader, Shippori Mincho and Spline Sans Mono, by their Project Authors, under the SIL Open Font License 1.1. The files are compressed web versions, otherwise unchanged as far as we know. Each license is in `tv-src/fonts/licenses/` and travels with the fonts into every built Home, and into the setup app.
 
 ## Pictures
 
 Home asks Wikimedia Commons for its pictures while it runs. They are marked there as public domain or CC0, and [the full list](design/credits.html), with a link to each, opens in a browser. The same goes for the four paintings in `setup/screens/art/`, by Monet, Bierstadt, Friedrich and Aivazovsky, the one on the setup app's icon, and those in `docs/pictures/`.
+
+Six themes bring their own pictures, in `design/art/`, all from works in the public domain:
+
+- **Edo:** six of the *Hundred Famous Views of Edo* by Utagawa Hiroshige, 1857 and 1858, most from the National Diet Library of Japan, through Wikimedia Commons.
+- **Folio:** twelve plates from Pierre-Joseph Redouté's *Choix des plus belles fleurs*, one from Duhamel's *Traité des arbres et arbustes* and one from Michaux's *North American Sylva*.
+- **Luna:** drawn from NASA's maps of the Moon.
+- **Terra:** NASA's Blue Marble and Black Marble, and clouds seen by the NOAA-20 satellite.
 
 Nobody has checked each statement on Commons, or the law of each country. NASA's pictures are free to use, and NASA endorses nothing here.
 

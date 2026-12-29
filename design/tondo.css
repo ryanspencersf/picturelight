@@ -1,0 +1,11 @@
+/* Tondo: the clock is one still layer; only the wheel of apps moves. */
+.tondo{font-family:Jost,sans-serif;color:#f5f1ea;--radius:74px;--mark:#f5f1ea;--plate:#f5f1ea;--on:#0b0b0d}
+.tondo .face{left:0;top:0;width:0;height:0;will-change:transform}.tondo .face>div{position:absolute}
+.tondo .ring{left:146px;top:66px;width:948px;height:948px}.tondo .ring canvas{position:absolute;top:0;left:0;width:948px;height:948px}
+.tondo .hand{left:620px;top:540px;width:0;height:0}.tondo .hand i{position:absolute;left:-3px;bottom:236px;width:6px;height:250px;border-radius:3px;background:#fff8ec;box-shadow:0 0 0 6px #000}
+.tondo .middle{left:360px;top:420px;width:520px;text-align:center}.tondo .middle .clock{display:block;font-weight:300;font-size:148px;line-height:190px;letter-spacing:-.03em}.tondo .middle small{display:block;margin-top:2px;font-size:30px;line-height:40px;opacity:.62}
+.tondo .rank{transition:opacity 220ms}.tondo .tile .over{background:#f5f1ea}
+.tondo .doors{left:1822px;top:468px}.tondo .doors button{margin-bottom:16px}.tondo .doors .focus{background:#f5f1ea;color:#0b0b0d}
+.tondo .face{transition:opacity 900ms}.tondo.resting .face{opacity:.8}
+/* A device among the apps: its name has to fit the circle. */
+.tondo .tile .source-name{font-size:21px;line-height:26px;text-align:center;padding:0 14px}.tondo .tile .source-name small{font-size:18px;line-height:24px}

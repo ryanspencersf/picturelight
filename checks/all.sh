@@ -7,7 +7,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; n=0
 step() { echo; echo "$1"; shift; "$@" || { bad=1; echo "  FAILED: $*"; }; }
 also() { n=$((n+1)); local f=$T/$n name=$1; shift; { s=$SECONDS; echo; echo "$name"; "$@" || { touch "$f.bad"; echo "  FAILED: $*"; }; echo "  $((SECONDS-s)) seconds"; } > "$f" 2>&1 & }
 step "Private things" node checks/private.js
-step "Build" python3 -I build-home.py out com.local.galleryhome 0.0.0 "Gallery Home"
+step "Build" python3 -I build-home.py out com.local.galleryhome 0.0.0 "Picturelight"
 step "Code" node checks/lint.js out
 step "Words" node checks/words.js design tv-src album setup docs README.md CREDITS.md ROADMAP.md COMPATIBILITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md
 also "Home, against a pretend TV" node checks/test-home.js out

@@ -15,7 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 # What is taken, and what inside it stays behind: earlier designs, icons copied from a television, measurements of one person's TV.
 TAKE = ['design', 'tv-src', 'helper-src', 'own-helper', 'album', 'lights', 'setup', 'checks', 'tools', 'tv-app/icon.png',
         'COMPATIBILITY.md', 'build-home.py', 'build-package.py', 'release.sh', 'serve.js', 'removed.json', 'CHANGELOG.md']
-LEAVE = ['design/original', 'design/clock', 'design/directions.html', 'design/icons', 'design/earlier', 'tv-src/old',
+LEAVE = ['design/original', 'design/clock', 'design/directions.html', 'design/icons', 'design/earlier', 'design/new', 'tv-src/old',
          'lights/before-and-after.png', 'checks/perf-log.jsonl']
 KNOWN = ['.gitignore', 'QUALITY.md', 'ROADMAP.md', 'native.fast.js', 'native.gallery.js', 'native.original.js', 'tv-app', 'upstream', 'site']
 # Written for the public copy. These live here, not in the project, and are kept as they are.

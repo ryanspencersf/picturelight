@@ -144,10 +144,18 @@
     function gone(){if(++misses>3){misses=0;Collection.forgive();clearTimeout(rotateTimer);rotateTimer=setTimeout(function(){if(def.picture)H.show(1)},20000);return}Collection.forget(art);seen=seen.filter(function(x){return x!==art});at=Math.min(at,seen.length-1);if(load===loads)H.show(1)}
     fetchPicture(pictureAt(art,960),function(small){misses=0;if(load!==loads||theme!==def)return;art.ratio=small.naturalWidth/small.naturalHeight;
       var layer=def.picture(art,small,function(ms){return quick?Math.min(700,ms):ms});
-      if(pictureAt(art,sharp())===small.src)return;
+      owed=pictureAt(art,sharp())===small.src?null:{art:art,layer:layer};
       // Just after a change of theme the small one serves a little longer, until what was there before has been let go.
-      setTimeout(function(){if(load!==loads||theme!==def||!layer.isConnected)return;full=fetchPicture(pictureAt(art,sharp()),function(big){full=null;sharpen(layer,big)},function(){})},Math.max(0,2000-(Date.now()-went)))},gone);
+      finer(Math.max(0,2000-(Date.now()-went)))},gone);
     H.schedule()};
+  /* The full picture is asked for only while Home can be seen. Out of sight it would cost thirty megabytes and half a second of
+     work just as the app that was opened needs both; it is owed, and comes soon after Home is next looked at.
+     Putting a 4K picture up holds the television for a second. So behind the apps a picture of half that size does, which nobody can tell
+     apart there, and the whole of it comes once the apps have gone and nobody is pressing anything. */
+  var owed=null,finerTimer=0;
+  function best(a){var big=pictureAt(a,sharp()),half=pictureAt(a,Math.min(1920,sharp()));return H.resting||half===big?big:half}
+  function finer(ms){clearTimeout(finerTimer);if(!owed||document.hidden||asleep)return;finerTimer=setTimeout(function(){H.quietly(function(){var o=owed;if(!o||document.hidden||asleep||full||!o.layer.isConnected)return;var url=best(o.art),last=url===pictureAt(o.art,sharp());if(url===o.up)return;
+    full=fetchPicture(url,function(big){full=null;if(owed!==o)return;o.up=url;if(last)owed=null;sharpen(o.layer,big);if(!last&&H.resting)finer(900)},function(){full=null})})},ms)}
   /* The full picture takes the small one's place only while the remote is quiet. What was decoded is not kept for long, so it is decoded
      again first, out of the way, and put up at once: otherwise the television would have to do it in the middle of a frame. */
   function sharpen(layer,big){H.quietly(function(){if(!layer.isConnected)return;(big.decode?big.decode():Promise.resolve()).then(up,up);
@@ -165,7 +173,7 @@
      once they are out of sight, settled() puts everything back as it should next be seen. */
   var settleTimer,since=0;H.settled=false;H.browsing=false;
   H.rest=function(on,browse){if(on===H.resting)return;if(on){stop();unwatch()}
-    clearTimeout(settleTimer);H.resting=on;if(on){since=Date.now();H.browsing=!!browse}
+    clearTimeout(settleTimer);H.resting=on;if(on)finer(1100);if(on){since=Date.now();H.browsing=!!browse}
     stage.classList.toggle('resting',on);if(grid&&grid.o.climbs)grid.climb('arrive');if(def.rest)def.rest(on);if(!on)H.land();H.settled=false;Motion.flow(on);H.wake();
     if(!on)watch();
     if(on)settleTimer=setTimeout(function(){H.settled=true;Motion.still(function(){H.home();if(def.settled)def.settled();if(grid)grid.climb()})},700)};
@@ -238,11 +246,11 @@
   /* Called by the device. enter: Home has come into view; over: something is running underneath; last: the app that was
      used last, which takes the focus. picture: Home is standing in for the screensaver. hidden: Home is out of sight. */
   function rouse(){if(!asleep)return;asleep=false;stage.classList.remove('asleep');if(def.awake)def.awake();tick();H.schedule()}
-  H.enter=function(o){o=o||{};over=!!o.over;rouse();if(opened)lower();if(Settings.isOpen())Settings.close(true);stop();if(stale)H.rearrange();if(def.used)def.used();
+  H.enter=function(o){o=o||{};over=!!o.over;rouse();finer(1200);if(opened)lower();if(Settings.isOpen())Settings.close(true);stop();if(stale)H.rearrange();if(def.used)def.used();
     var c=grid&&grid.cells.filter(function(x){return x.app.id===o.last})[0],i=c?c.info:def.first;
     if(H.resting){H.settled=true;Motion.still(function(){H.focus(i)});H.rest(false)}else H.focus(i);if(def.home)def.home();H.wake()};
-  H.picture=function(){over=false;rouse();if(opened)lower();if(Settings.isOpen())Settings.close(true);stop();H.browsing=false;if(stale)H.rearrange();if(H.resting)Motion.flow(true);else H.rest(true)};
-  H.hidden=function(){if(asleep)return;stop();unwatch();asleep=true;stage.classList.add('asleep');[idleTimer,soonTimer,rotateTimer,settleTimer].forEach(clearTimeout);loads++;if(full){full.onload=full.onerror=null;full.src='';full=null}Motion.halt();if(def.asleep)def.asleep()};
+  H.picture=function(){over=false;rouse();finer(300);if(opened)lower();if(Settings.isOpen())Settings.close(true);stop();H.browsing=false;if(stale)H.rearrange();if(H.resting)Motion.flow(true);else H.rest(true)};
+  H.hidden=function(){if(asleep)return;stop();unwatch();asleep=true;stage.classList.add('asleep');[idleTimer,soonTimer,rotateTimer,settleTimer,finerTimer].forEach(clearTimeout);loads++;if(full){full.onload=full.onerror=null;full.src='';full=null}Motion.halt();if(def.asleep)def.asleep()};
   H.asleep=function(){return asleep};
 
   /* Ink. White is the rule. A soft edge is added where white reads poorly. Only the top row, which goes when the apps

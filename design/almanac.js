@@ -111,7 +111,7 @@
      'Apps':[['raise',0,0,200,2,o('raise')],['height',134,100,200,1,o('height')],['gap',32,8,72,1,o('gap')],['corners',20,0,80,1,'radius','px'],['mark size',80,50,110,1,o('mark')]]},
     start:function(){
       drawn='';land=null;Sky.stand(Weather.place());ground=H.el('ground fill');point=H.el('point');H.el('when',H.time);var tools=H.el('tools'),page=H.el('page','<h1 class="line"></h1><p></p>');line=page.firstChild;under=page.lastChild;
-      var top=null;['Inputs','Settings'].forEach(function(n){var b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=H.icon(n,32);tools.appendChild(b);var i=H.add(b,{grow:1.1});top=top||i});H.playingLine(tools,top);
+      H.tools(tools,['Inputs','Settings']);
       grid=H.grid({columns:5,left:96,width:1728,climbs:true,top:function(){return 1080-84-opt.raise-opt.height},height:function(){return opt.height},gap:function(){return opt.gap},
         face:function(a){return'<span>'+mark(a,opt.mark,'#f3ede2')+'</span><span class="lit">'+mark(a,opt.mark,'#16181c')+'</span>'}});
       if(document.fonts)document.fonts.load('400 116px "Instrument Serif"').then(function(){if(H.name==='almanac')balance()});

@@ -50,9 +50,15 @@ def private_words():
     names = re.findall(r'''(?:name|town|place|city|label)["']?\s*:\s*["']([^"']{4,})["']''', t)
     return sorted({p.strip() for n in names for p in [n] + n.split(',') if len(p.strip()) > 3})
 
+def theme_art():
+    """What the themes draw with, byte for byte as it was committed. A picture by the same name that is anything else is not let through."""
+    a = subprocess.check_output(['git', '-C', REPO, 'archive', 'HEAD', *['design/art/' + k for k in ('edo', 'folio', 'luna', 'terra')]])
+    with tarfile.open(fileobj=io.BytesIO(a)) as t: return {(APPS + HOME + m.name[len('design'):], sha(t.extractfile(m).read())) for m in t.getmembers() if m.isfile()}
+
 def search(files, what):
-    words = private_words(); bad = []
+    words = private_words(); art = theme_art(); bad = []
     for name, _, data in files:
+        if (name, sha(data)) in art: continue
         low = name.lower()
         if 'home-place' in low or '/photos/' in low or re.search(r'\.(jpe?g|heic|dng|tiff?|webp)$', low): bad.append(name + ': a photograph or a place')
         if low.endswith(('.bmp', '.woff2', '.png')) or b'\0' in data[:4000]: continue
@@ -78,19 +84,20 @@ def main():
         gone = snap + '/removed.json'
         if os.path.exists(gone): keep = [x for x in json.load(open(gone)) if not x.startswith('own-')]; json.dump(keep, open(gone, 'w'))
         version = (re.findall(r'\*\*(\d+\.\d+\.\d+)\*\*', open(snap + '/CHANGELOG.md').read()) or ['0.0.0'])[-1]
-        subprocess.run([sys.executable, '-I', snap + '/build-home.py', 'public', HOME, version, 'Gallery Home'], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([sys.executable, '-I', snap + '/build-home.py', 'public', HOME, version, 'Picturelight'], check=True, stdout=subprocess.DEVNULL)
         files = []
         for r, _, fs in os.walk(snap + '/public'):
             for f in sorted(fs):
                 if not f.startswith('.'): files.append((APPS + HOME + '/' + os.path.relpath(os.path.join(r, f), snap + '/public'), 0o644, read(os.path.join(r, f))))
-        for f in ('geist', 'hankengrotesk', 'instrumentserif', 'newsreader'): files.append((APPS + HOME + '/fonts/' + f + '-OFL.txt', 0o644, read(SETUP + '/licenses/' + f + '-OFL.txt')))
+        for f in sorted(os.listdir(SETUP + '/licenses')):
+            if f.endswith('-OFL.txt'): files.append((APPS + HOME + '/fonts/' + f, 0o644, read(SETUP + '/licenses/' + f)))
         files.append(('usr/palm/packages/%s/packageinfo.json' % HOME, 0o644, json.dumps({'id': HOME, 'version': version, 'app': HOME}).encode()))
         search(files, 'Home')
         # The setup app says that Home has the town, so this Home must be one that takes it.
         if not any(n.endswith('/home.js') and b'gallery-home-town-given' in d for n, _, d in files): sys.exit('NOT BUILT. This Home does not take a town from setup.')
         lint = subprocess.run(['node', snap + '/checks/lint.js', snap + '/public'], capture_output=True, text=True) if shutil.which('node') else None
         if lint and lint.returncode: sys.exit('NOT BUILT. ' + lint.stdout)
-        home = pack(files, ('Package: %s\nVersion: %s\nArchitecture: all\nMaintainer: Gallery Home\nDescription: Gallery Home\n' % (HOME, version)).encode())
+        home = pack(files, ('Package: %s\nVersion: %s\nArchitecture: all\nMaintainer: Picturelight\nDescription: Picturelight\n' % (HOME, version)).encode())
         a = describe(files, home, 'gallery-home.ipk', HOME, 'home.js', version)
 
         base = read(BASE)
@@ -106,7 +113,7 @@ def main():
             out.append((name, mode, data))
         assert done == set(ours) | set(point), set(ours) ^ done
         out.append((root + 'LICENSE-Clean-Your-TV.txt', 0o644, read(SETUP + '/licenses/clean-your-tv-LICENSE.txt')))
-        out.append((root + 'GALLERY-HOME.txt', 0o644, read(HERE + '/helper-notice.txt')))
+        out.append((root + 'PICTURELIGHT.txt', 0o644, read(HERE + '/helper-notice.txt')))
         search(out, 'the helper')
         b = describe(out, pack(out, control), 'home-helper.ipk', HELPER, 'native.js', json.loads(next(d for n, _, d in out if n == root + 'appinfo.json'))['version'])
     json.dump(dict(home=a, helper=b, builtFrom=rev), open(OUT + '/manifest.json', 'w'), indent=1)

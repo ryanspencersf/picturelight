@@ -1,6 +1,6 @@
-# Gallery Home Setup: plan
+# Picturelight Setup: plan
 
-One small Mac app that puts Gallery Home on an LG television, one screen at a time, and takes it off again.
+One small Mac app that puts Picturelight on an LG television, one screen at a time, and takes it off again.
 
 ## Technology: a Mac app in Swift, with its screens as local web pages
 

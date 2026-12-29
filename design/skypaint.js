@@ -12,17 +12,19 @@ var SkyPaint=(function(){
   var LIGHT=[[-18,'#04060d','#070c18','#0c1424','#131c2e'],[-11,'#070c1c','#0f1932','#1f2947','#3a3a58'],[-6,'#101d3e','#28355f','#5f5276','#c07a62'],[-2,'#21396a','#56628e','#b98a8e','#f2a262'],[2,'#33598c','#7f93b3','#dcb7a2','#ffc98a'],[8,'#3a6ea8','#7fa8cc','#c6d3d6','#f3e2c4'],[20,'#2f6cb0','#639dd2','#a5cbe4','#dce9ea'],[45,'#2563ab','#5595d2','#97c3e4','#d2e5ee']].map(function(l){return[l[0]].concat(l.slice(1).map(hex))});
   function light(alt){for(var i=0;i<LIGHT.length-1&&alt>LIGHT[i+1][0];i++);var a=LIGHT[i],b=LIGHT[Math.min(i+1,LIGHT.length-1)],t=b===a?0:(alt-a[0])/(b[0]-a[0]);return[1,2,3,4].map(function(k){return mix(a[k],b[k],t)})}
 
-  // Cloud: soft noise that joins up left to right, in detail fine enough for a 4K screen. Worked out a row at a time, once for each cover.
+  /* Cloud: soft noise that joins up left to right, in detail fine enough for a 4K screen. Worked out a row at a time, once for each cover.
+     Each of the eight sizes of detail is a grid of values: its rows are drawn out to the full width once, and every row of the picture
+     is then only a blend of two of them. */
   // Each is five megabytes, so only the last two are kept.
   var clouds={},kept=[];
   function cloud(cover){var key=Math.round(cover*10);kept=kept.filter(function(k){return k!==key}).concat(key);while(kept.length>2){var old=clouds[kept.shift()];if(old)old.width=old.height=0}Object.keys(clouds).forEach(function(k){if(kept.indexOf(+k)<0)delete clouds[k]});if(clouds[key])return clouds[key];
-    var W=2048,H=640,c=document.createElement('canvas'),sum=new Float32Array(W*H),amp=.5,per=5,i,j,o;c.width=W;c.height=H;var x=c.getContext('2d'),im=x.createImageData(W,H),d=im.data;
-    for(o=0;o<8;o++){var a=new Float32Array(per+1),b=new Float32Array(per+1),at=new Uint16Array(W),f=new Float32Array(W),was=-1,row=function(iy,to){for(var n=0;n<=per;n++)to[n]=rand(n%per*13.7+iy*71.3+o*917)};
-      for(i=0;i<W;i++){var u=i/W*per;at[i]=u;u-=at[i];f[i]=u*u*(3-2*u)}
-      for(j=0;j<H;j++){var v=j/H*per*(o<3?.9:.55),iy=Math.floor(v),g=v-iy;g=g*g*(3-2*g);if(iy!==was){row(iy,a);row(iy+1,b);was=iy}
-        for(i=0;i<W;i++){var n=at[i],l=a[n]+(b[n]-a[n])*g,r=a[n+1]+(b[n+1]-a[n+1])*g;sum[j*W+i]+=amp*(l+(r-l)*f[i])}}
-      amp*=o<3?.5:.6;per*=2}
-    var lo=.64-cover*.41,span=.2+cover*.1;for(j=0;j<H;j++){var edge=255*(1-ease(.72,1,j/H));for(i=0;i<W;i++){var p=j*W+i,s=(sum[p]/.985-lo)/span;s=s<0?0:s>1?1:s;d[p*4]=d[p*4+1]=d[p*4+2]=255;d[p*4+3]=s*s*(3-2*s)*edge}}
+    var W=2048,H=640,c=document.createElement('canvas'),sum=new Float32Array(W),sizes=[],amp=.5,per=5,i,j,o,p=3;c.width=W;c.height=H;var x=c.getContext('2d'),im=x.createImageData(W,H),d=im.data;d.fill(255);
+    for(o=0;o<8;o++){sizes.push({amp:amp,per:per,tall:per*(o<3?.9:.55)/H,seed:o*917,was:-1,a:new Float32Array(W),b:new Float32Array(W)});amp*=o<3?.5:.6;per*=2}
+    function across(z,iy,to){var v=[],i=0,n;for(n=0;n<=z.per;n++)v.push(rand(n%z.per*13.7+iy*71.3+z.seed));for(;i<W;i++){var u=i/W*z.per;n=u|0;u-=n;to[i]=(v[n]+(v[n+1]-v[n])*u*u*(3-2*u))*z.amp}}
+    function add(a,b,g){for(var i=0;i<W;i++)sum[i]+=a[i]+(b[i]-a[i])*g}
+    var lo=.64-cover*.41,span=.2+cover*.1;for(j=0;j<H;j++){var edge=255*(1-ease(.72,1,j/H));sum.fill(0);
+      for(o=0;o<8;o++){var z=sizes[o],v=j*z.tall,iy=Math.floor(v),g=v-iy;if(iy!==z.was){var t=z.a;if(iy===z.was+1&&j){z.a=z.b;z.b=t}else across(z,iy,z.a);across(z,iy+1,z.b);z.was=iy}add(z.a,z.b,g*g*(3-2*g))}
+      for(i=0;i<W;i++,p+=4){var s=(sum[i]/.985-lo)/span;s=s<0?0:s>1?1:s;d[p]=s*s*(3-2*s)*edge}}
     x.putImageData(im,0,0);return clouds[key]=c}
   // The same sheet twice over, side by side, so it can slide by without a join.
   function doubled(tile){var c=document.createElement('canvas');c.width=tile.width*2;c.height=tile.height;var x=c.getContext('2d');x.drawImage(tile,0,0);x.drawImage(tile,tile.width,0);tile.width=tile.height=0;return c}
@@ -45,7 +47,7 @@ var SkyPaint=(function(){
     // A gray sky is a ceiling: dark overhead, lighter toward the horizon, and never open. Rain hangs lower and darker, snow is pale.
     if(deck){var CEILING={rain:['#5d6770','#75808a','#8f999f','#b1b8ba'],snow:['#949ca4','#a9b0b6','#bcc1c4','#d2d5d5'],cloudy:['#78838d','#919ba3','#aab2b6','#c6cbca']}[wet?o.kind:'cloudy'],low=[ '#0b0f16','#10151e','#171d27','#212834'],dusk=['#3a4252','#50566a','#6f6c7c','#978686'];
       col=col.map(function(c,i){var g=mix(mix(hex(low[i]),hex(dusk[i]),ease(-11,-2,sun)),hex(CEILING[i]),ease(-3,12,sun));return mix(c,g,deck*(1-.1*ease(-9,-2,sun)*(1-ease(2,9,sun))))})}
-    var here=Sky.here(),night=ease(-5,-13,sun),clear=1-Math.min(1,grey*1.05),starry=night*clear*(1-o.cover*.35);
+    var g,here=Sky.here(),night=ease(-5,-13,sun),clear=1-Math.min(1,grey*1.05),starry=night*clear*(1-o.cover*.35);
     if(o.only==='twinkle'){stars(function(i){return i%3===0&&i<420});return}
     // The light gathers round the sun, even just after it has gone.
     var sp=spot(Math.max(sun,-3),m.sun.az),glow=ease(-13,-1,sun)*(1-ease(14,40,sun)*.6)*(1-grey*(deck?.86:.75)),mp=m.moon.alt>-1&&spot(m.moon.alt,m.moon.az),moonlight=0;
@@ -56,9 +58,11 @@ var SkyPaint=(function(){
       // Nothing glints on the near shore.
       x.globalCompositeOperation='destination-out';x.fillStyle='#000';if(!Sky.here().open)[2,3].forEach(function(layer){x.beginPath();x.moveTo(L-9,H);for(var px=L-6;px<=L+W+6;px+=6)x.lineTo(px,Yh-Sky.ridge(layer,o.look+2*Math.atan((px-o.width/2)/S/2)/D)*o.hills*S*D);x.lineTo(L+W+9,H);x.closePath();x.fill()});return}
 
-    var g=x.createLinearGradient(0,Math.min(T,Yh-900),0,Yh);g.addColorStop(0,css(col[0]));g.addColorStop(.48,css(col[1]));g.addColorStop(.82,css(col[2]));g.addColorStop(1,css(col[3]));
-    x.fillStyle=g;x.fillRect(L,T,W,H);
-    if(sp&&glow>.01){var r=Math.min(1500,700+500*(1-ease(0,20,sun))),warm=mix(hex('#ff8a4a'),hex('#fff3d6'),ease(0,22,sun));g=x.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],r);g.addColorStop(0,css(warm,.75*glow));g.addColorStop(.25,css(warm,.3*glow));g.addColorStop(1,css(warm,0));x.fillStyle=g;x.fillRect(L,T,W,H)}
+    // The light from high up down to the horizon, gathered round the Sun.
+    function open(){
+      g=x.createLinearGradient(0,Math.min(T,Yh-900),0,Yh);g.addColorStop(0,css(col[0]));g.addColorStop(.48,css(col[1]));g.addColorStop(.82,css(col[2]));g.addColorStop(1,css(col[3]));
+      x.fillStyle=g;x.fillRect(L,T,W,H);
+      if(sp&&glow>.01){var r=Math.min(1500,700+500*(1-ease(0,20,sun))),warm=mix(hex('#ff8a4a'),hex('#fff3d6'),ease(0,22,sun));g=x.createRadialGradient(sp[0],sp[1],0,sp[0],sp[1],r);g.addColorStop(0,css(warm,.75*glow));g.addColorStop(.25,css(warm,.3*glow));g.addColorStop(1,css(warm,0));x.fillStyle=g;x.fillRect(L,T,W,H)}}
 
     function stars(which){for(var i=0,n=STARS.length/3;i<n;i++){var mag=STARS[i*3+2]/100;if(mag>Math.min(o.stars,here.dim||9))break;if(which&&!which(i))continue;
         var p=m.at(STARS[i*3]/100,STARS[i*3+1]/100);if(p.alt<1)continue;var s=spot(p.alt,p.az);if(!s||s[0]<L-10||s[0]>L+W+10||s[1]<T-10)continue;
@@ -67,35 +71,40 @@ var SkyPaint=(function(){
         if(mag<.4){var h=x.createRadialGradient(s[0],s[1],0,s[0],s[1],size*5);h.addColorStop(0,'rgba('+c+','+.34*a+')');h.addColorStop(1,'rgba('+c+',0)');x.fillStyle=h;x.fillRect(s[0]-size*5,s[1]-size*5,size*10,size*10)}
         x.fillStyle='rgba('+c+','+a+')';x.beginPath();x.arc(s[0],s[1],size,0,7);x.fill()}}
     // Low cloud gives a town its own light back after dark.
-    if(deck>.02&&night>.02&&(here.dim||here.town!==0)){g=x.createRadialGradient(o.width*.62,Yh+260,0,o.width*.62,Yh+260,1250);var lamp=night*deck*(here.dim?.34:.2);g.addColorStop(0,'rgba(168,122,92,'+lamp+')');g.addColorStop(.5,'rgba(120,92,84,'+lamp*.4+')');g.addColorStop(1,'rgba(90,76,80,0)');x.fillStyle=g;x.fillRect(L,T,W,Yh-T)}
-    if(starry>.02&&here.dim){g=x.createLinearGradient(0,Yh-430,0,Yh);g.addColorStop(0,'rgba(120,96,92,0)');g.addColorStop(1,'rgba(150,112,88,'+.3*starry+')');x.fillStyle=g;x.fillRect(L,Yh-430,W,432)}
-    if(starry>.02){
-      // The Milky Way, laid along the real galactic plane: a breath of light, brighter toward its centre.
-      if(!here.dim)for(var gl=0;gl<360;gl+=4)for(var gb=-1;gb<2;gb++){var e=galaxy(gl*D,(gb*5+3*Math.sin(gl*.21))*D),gp=m.at(e[0],e[1]);if(gp.alt<4)continue;var gs=spot(gp.alt,gp.az);if(!gs||gs[0]<L-200||gs[0]>L+W+200)continue;
-        var rich=.35+.65*Math.max(Math.exp(-Math.pow((((gl+180)%360)-180)/48,2)),.7*Math.exp(-Math.pow((gl-80)/30,2))),gr=150+60*rand(gl+gb*7),ga=.032*starry*rich*(gb?0.7:1)*ease(2,20,gp.alt);g=x.createRadialGradient(gs[0],gs[1],0,gs[0],gs[1],gr);g.addColorStop(0,'rgba(190,200,232,'+ga+')');g.addColorStop(1,'rgba(190,200,232,0)');x.fillStyle=g;x.fillRect(gs[0]-gr,gs[1]-gr,gr*2,gr*2)}
-      stars()}
+    function darkness(){
+      if(deck>.02&&night>.02&&(here.dim||here.town!==0)){g=x.createRadialGradient(o.width*.62,Yh+260,0,o.width*.62,Yh+260,1250);var lamp=night*deck*(here.dim?.34:.2);g.addColorStop(0,'rgba(168,122,92,'+lamp+')');g.addColorStop(.5,'rgba(120,92,84,'+lamp*.4+')');g.addColorStop(1,'rgba(90,76,80,0)');x.fillStyle=g;x.fillRect(L,T,W,Yh-T)}
+      if(starry>.02&&here.dim){g=x.createLinearGradient(0,Yh-430,0,Yh);g.addColorStop(0,'rgba(120,96,92,0)');g.addColorStop(1,'rgba(150,112,88,'+.3*starry+')');x.fillStyle=g;x.fillRect(L,Yh-430,W,432)}
+      if(starry>.02){
+        // The Milky Way, laid along the real galactic plane: a breath of light, brighter toward its centre.
+        if(!here.dim)for(var gl=0;gl<360;gl+=4)for(var gb=-1;gb<2;gb++){var e=galaxy(gl*D,(gb*5+3*Math.sin(gl*.21))*D),gp=m.at(e[0],e[1]);if(gp.alt<4)continue;var gs=spot(gp.alt,gp.az);if(!gs||gs[0]<L-200||gs[0]>L+W+200)continue;
+          var rich=.35+.65*Math.max(Math.exp(-Math.pow((((gl+180)%360)-180)/48,2)),.7*Math.exp(-Math.pow((gl-80)/30,2))),gr=150+60*rand(gl+gb*7),ga=.032*starry*rich*(gb?0.7:1)*ease(2,20,gp.alt);g=x.createRadialGradient(gs[0],gs[1],0,gs[0],gs[1],gr);g.addColorStop(0,'rgba(190,200,232,'+ga+')');g.addColorStop(1,'rgba(190,200,232,0)');x.fillStyle=g;x.fillRect(gs[0]-gr,gs[1]-gr,gr*2,gr*2)}
+        stars()}}
     // Planets: steady points of their own color. Only the brightest one up is named.
-    var seen=ease(-3,-9,sun)*clear,COLOR={Venus:'255,250,232',Jupiter:'250,232,202',Mars:'238,134,84',Saturn:'240,222,172'},named=o.labels==='none';
-    if(seen>.02)m.planets.forEach(function(p){if(p.alt<3)return;var s=spot(p.alt,p.az),c=COLOR[p.name],r=Math.max(2.8,4.1-p.mag*.42)*big;if(!s||s[0]<L||s[0]>L+W||s[1]<T)return;
-      g=x.createRadialGradient(s[0],s[1],0,s[0],s[1],r*5);g.addColorStop(0,'rgba('+c+','+.4*seen+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(s[0]-r*5,s[1]-r*5,r*10,r*10);x.fillStyle='rgba('+c+','+seen+')';x.beginPath();x.arc(s[0],s[1],r,0,7);x.fill();
-      if(named)return;named=o.labels==='brightest';var ms=spot(m.moon.alt,m.moon.az),left=ms&&ms[0]>s[0]&&ms[0]-s[0]<190&&Math.abs(ms[1]-s[1])<70;x.font='400 22px Newsreader, Georgia, serif';x.textAlign=left?'right':'left';x.fillStyle='rgba(236,230,218,'+.7*seen+')';x.fillText(p.name,s[0]+(left?-1:1)*(r+13),s[1]+7)});
+    function planets(){
+      var seen=ease(-3,-9,sun)*clear,COLOR={Venus:'255,250,232',Jupiter:'250,232,202',Mars:'238,134,84',Saturn:'240,222,172'},named=o.labels==='none';
+      if(seen>.02)m.planets.forEach(function(p){if(p.alt<3)return;var s=spot(p.alt,p.az),c=COLOR[p.name],r=Math.max(2.8,4.1-p.mag*.42)*big;if(!s||s[0]<L||s[0]>L+W||s[1]<T)return;
+        g=x.createRadialGradient(s[0],s[1],0,s[0],s[1],r*5);g.addColorStop(0,'rgba('+c+','+.4*seen+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(s[0]-r*5,s[1]-r*5,r*10,r*10);x.fillStyle='rgba('+c+','+seen+')';x.beginPath();x.arc(s[0],s[1],r,0,7);x.fill();
+        if(named)return;named=o.labels==='brightest';var ms=spot(m.moon.alt,m.moon.az),left=ms&&ms[0]>s[0]&&ms[0]-s[0]<190&&Math.abs(ms[1]-s[1])<70;x.font='400 22px Newsreader, Georgia, serif';x.textAlign=left?'right':'left';x.fillStyle='rgba(236,230,218,'+.7*seen+')';x.fillText(p.name,s[0]+(left?-1:1)*(r+13),s[1]+7)});}
 
-    if(mp&&mp[0]>L-60&&mp[0]<L+W+60&&grey<.9){var R=27*big,day=ease(-6,6,sun),va=(1-day*.55)*(1-grey),face=mix(hex('#f4efe2'),hex('#e9f1f7'),day);
-      g=x.createRadialGradient(mp[0],mp[1],R*.8,mp[0],mp[1],R*11);g.addColorStop(0,css(face,.24*moonlight));g.addColorStop(.3,css(face,.06*moonlight));g.addColorStop(1,css(face,0));x.fillStyle=g;x.fillRect(mp[0]-R*11,mp[1]-R*11,R*22,R*22);
-      var aim=spot(Math.max(-80,sun),m.sun.az),turn=aim?Math.atan2(aim[1]-mp[1],aim[0]-mp[0]):(m.moon.phase<180?Math.PI*.15:Math.PI*.85),b=Math.cos(m.moon.phase*D);
-      x.save();x.translate(mp[0],mp[1]);x.rotate(turn);if(day<.5){x.fillStyle=css(mix(col[1],face,.05),.4*va);x.beginPath();x.arc(0,0,R,0,7);x.fill()}
-      x.fillStyle=css(face,va);x.beginPath();x.arc(0,0,R,-Math.PI/2,Math.PI/2);x.ellipse(0,0,Math.abs(b)*R,R,0,Math.PI/2,-Math.PI/2,b>0);x.fill();
-      // The dark seas, turned with the disc's own face rather than with the light.
-      x.clip();x.rotate(-turn+.35);x.globalAlpha=.17*va;x.fillStyle='#3d4458';[[-.32,-.38,.36,.27],[.2,-.42,.24,.2],[.4,-.12,.25,.22],[-.52,.06,.3,.42],[.55,.12,.14,.2],[-.18,.42,.26,.17],[.1,.08,.16,.13]].forEach(function(q){for(var z=0;z<3;z++){x.beginPath();x.ellipse(q[0]*R,q[1]*R,q[2]*R*(1-.22*z),q[3]*R*(1-.22*z),.3,0,7);x.fill()}});x.restore()}
-    var disc=spot(sun,m.sun.az);if(disc&&sun>-1.500&&grey<.7){var sr=26;g=x.createRadialGradient(disc[0],disc[1],0,disc[0],disc[1],sr*5);g.addColorStop(0,'rgba(255,246,222,'+.95*(1-grey)+')');g.addColorStop(.19,'rgba(255,240,206,'+.92*(1-grey)+')');g.addColorStop(.24,'rgba(255,222,170,'+.35*(1-grey)+')');g.addColorStop(1,'rgba(255,210,150,0)');x.fillStyle=g;x.fillRect(disc[0]-sr*5,disc[1]-sr*5,sr*10,sr*10)}
+    function moon(){
+      if(mp&&mp[0]>L-60&&mp[0]<L+W+60&&grey<.9){var R=27*big,day=ease(-6,6,sun),va=(1-day*.55)*(1-grey),face=mix(hex('#f4efe2'),hex('#e9f1f7'),day);
+        g=x.createRadialGradient(mp[0],mp[1],R*.8,mp[0],mp[1],R*11);g.addColorStop(0,css(face,.24*moonlight));g.addColorStop(.3,css(face,.06*moonlight));g.addColorStop(1,css(face,0));x.fillStyle=g;x.fillRect(mp[0]-R*11,mp[1]-R*11,R*22,R*22);
+        var aim=spot(Math.max(-80,sun),m.sun.az),turn=aim?Math.atan2(aim[1]-mp[1],aim[0]-mp[0]):(m.moon.phase<180?Math.PI*.15:Math.PI*.85),b=Math.cos(m.moon.phase*D);
+        x.save();x.translate(mp[0],mp[1]);x.rotate(turn);if(day<.5){x.fillStyle=css(mix(col[1],face,.05),.4*va);x.beginPath();x.arc(0,0,R,0,7);x.fill()}
+        x.fillStyle=css(face,va);x.beginPath();x.arc(0,0,R,-Math.PI/2,Math.PI/2);x.ellipse(0,0,Math.abs(b)*R,R,0,Math.PI/2,-Math.PI/2,b>0);x.fill();
+        // The dark seas, turned with the disc's own face rather than with the light.
+        x.clip();x.rotate(-turn+.35);x.globalAlpha=.17*va;x.fillStyle='#3d4458';[[-.32,-.38,.36,.27],[.2,-.42,.24,.2],[.4,-.12,.25,.22],[-.52,.06,.3,.42],[.55,.12,.14,.2],[-.18,.42,.26,.17],[.1,.08,.16,.13]].forEach(function(q){for(var z=0;z<3;z++){x.beginPath();x.ellipse(q[0]*R,q[1]*R,q[2]*R*(1-.22*z),q[3]*R*(1-.22*z),.3,0,7);x.fill()}});x.restore()}}
+    function sunlight(){
+      var disc=spot(sun,m.sun.az);if(disc&&sun>-1.500&&grey<.7){var sr=26;g=x.createRadialGradient(disc[0],disc[1],0,disc[0],disc[1],sr*5);g.addColorStop(0,'rgba(255,246,222,'+.95*(1-grey)+')');g.addColorStop(.19,'rgba(255,240,206,'+.92*(1-grey)+')');g.addColorStop(.24,'rgba(255,222,170,'+.35*(1-grey)+')');g.addColorStop(1,'rgba(255,210,150,0)');x.fillStyle=g;x.fillRect(disc[0]-sr*5,disc[1]-sr*5,sr*10,sr*10)}}
 
     // Even a clear day has a breath of high cloud once it can be seen to move.
-    var cover=o.cover,wisp=o.air&&cover<=.08&&sun>-4;if(wisp)cover=.3;
-    if(cover>.08&&o.kind!=='fog'){var lit=mix(mix(col[3],hex('#ffffff'),.55*ease(-2,14,sun)),hex('#ffb48a'),glow*.45*(1-ease(4,16,sun))),low=mix(col[2],mix(col[0],hex('#5d6a78'),.5),wet?.7:.35),night0=mix(col[1],hex('#3a4358'),.35);
-      if(sun<-7){lit=mix(night0,hex('#8a93a6'),.25*moonlight);low=col[2]}
-      // Under a ceiling what shows is the darker belly of the cloud, softly, and it thins into the light along the horizon.
-      if(deck>.02){var belly=mix(col[0],hex(sun<-7?'#05070b':'#39434e'),.5);lit=mix(lit,belly,deck);low=mix(low,mix(col[1],belly,.45),deck);cover=cover+(.52-cover)*deck}
-      var tile=tinted(cloud(cover),css(lit),css(low)),wide=Math.max(2300,W),shift=o.at!==undefined?o.at*wide:((m.ms/60000*2.2-o.look*14)%wide+wide)%wide,ch=Yh-T-40,much=wisp?.22*ease(-4,6,sun):(.4+.5*Math.min(1,cover))*(1-deck*(o.kind==='snow'?.62:wet?.34:.48));var tw=tile.width,th=tile.height,twice=doubled(tile);if(o.air)o.drift={sheet:twice,wide:wide,at:shift/wide,top:T-2,high:ch,much:much,pace:wet?9:3.200};else{x.globalAlpha=much;x.imageSmoothingQuality='high';x.drawImage(twice,shift/wide*tw,0,W/wide*tw,th,L,T-2,W,ch);x.globalAlpha=1;twice.width=twice.height=0}}
+    function overhead(){
+      var cover=o.cover,wisp=o.air&&cover<=.08&&sun>-4;if(wisp)cover=.3;
+      if(cover>.08&&o.kind!=='fog'){var lit=mix(mix(col[3],hex('#ffffff'),.55*ease(-2,14,sun)),hex('#ffb48a'),glow*.45*(1-ease(4,16,sun))),low=mix(col[2],mix(col[0],hex('#5d6a78'),.5),wet?.7:.35),night0=mix(col[1],hex('#3a4358'),.35);
+        if(sun<-7){lit=mix(night0,hex('#8a93a6'),.25*moonlight);low=col[2]}
+        // Under a ceiling what shows is the darker belly of the cloud, softly, and it thins into the light along the horizon.
+        if(deck>.02){var belly=mix(col[0],hex(sun<-7?'#05070b':'#39434e'),.5);lit=mix(lit,belly,deck);low=mix(low,mix(col[1],belly,.45),deck);cover=cover+(.52-cover)*deck}
+        var tile=tinted(cloud(cover),css(lit),css(low)),wide=Math.max(2300,W),shift=o.at!==undefined?o.at*wide:((m.ms/60000*2.2-o.look*14)%wide+wide)%wide,ch=Yh-T-40,much=wisp?.22*ease(-4,6,sun):(.4+.5*Math.min(1,cover))*(1-deck*(o.kind==='snow'?.62:wet?.34:.48));var tw=tile.width,th=tile.height,twice=doubled(tile);if(o.air)o.drift={sheet:twice,wide:wide,at:shift/wide,top:T-2,high:ch,much:much,pace:wet?9:3.200};else{x.globalAlpha=much;x.imageSmoothingQuality='high';x.drawImage(twice,shift/wide*tw,0,W/wide*tw,th,L,T-2,W,ch);x.globalAlpha=1;twice.width=twice.height=0}}}
 
     // A crown: one body, and a dozen smaller tufts around its top, no two alike, so its outline is leaves and not a curve.
     function plant(px,py,z,k){x.beginPath();x.ellipse(px,py-z*.2,z*1.050,z*.62,0,0,7);x.ellipse(px+z*.75,py-z*.05,z*.7,z*.45,0,0,7);
@@ -139,16 +148,21 @@ var SkyPaint=(function(){
       x.fillStyle='rgba(255,'+Math.round(192+rand(i)*44)+',138,'+a+')';x.beginPath();x.arc(X,y,.7+.7*rand(i*2.2),0,7);x.fill();
       if(Yh-y<9){var deep=9+13*rand(i*8.3);g=x.createLinearGradient(0,Yh,0,Yh+deep);g.addColorStop(0,'rgba(255,206,150,'+a*.24+')');g.addColorStop(1,'rgba(255,206,150,0)');x.fillStyle=g;x.fillRect(X-1.100,Yh,2.200,deep)}}}
 
+    // Open water: the sky laid flat and darker, with the light running down it.
+    function water(){
+      var deepw=mix(mix(col[1],col[2],.5),hex('#050a12'),.62);g=x.createLinearGradient(0,Yh,0,o.height);g.addColorStop(0,css(mix(col[3],deepw,.45)));g.addColorStop(.3,css(deepw));g.addColorStop(1,css(mix(deepw,hex('#04060a'),.6)));x.fillStyle=g;x.fillRect(L,Yh-.4,W,H);
+      x.save();x.beginPath();x.rect(L,Yh,W,H);x.clip();x.globalAlpha=.34;x.translate(0,Yh);x.scale(1,-.62);var deep0=Math.min(330,Yh-T);x.drawImage(canvas,0,(Yh-deep0+o.bleed.y)*q,W*q,deep0*q,L,0,W,deep0);x.restore();
+      for(var rp=0;rp<70;rp++){var ry=Yh+3+Math.pow(rand(rp*2.7),1.600)*(o.height-Yh),rw=60+rand(rp*4.4)*260;x.fillStyle=css(rand(rp)>.5?mix(col[2],col[3],.5):deepw,.05+.07*rand(rp*6));x.fillRect(L+rand(rp*8.1)*W-rw/2,ry,rw,1+rand(rp)*1.600)}
+      glitter(0,1)}
+    // The town, once it is dark.
+    function town(){
+      for(var i=0;i<150;i++){var la=Math.floor(rand(i*5.3)*360),dd=((la-o.look+540)%360)-180;if(Math.abs(dd)>62||Sky.wet(la))continue;var ls=spot(0,la+rand(i*2.9)),ly=Yh-Sky.ridge(2,la)*o.hills*S*D+14+Math.pow(rand(i*8.8),1.500)*62;x.fillStyle='rgba(255,'+Math.round(190+rand(i)*50)+',130,'+(night*(.25+.6*rand(i*4.4))*(o.kind==='fog'?.4:1))+')';x.beginPath();x.arc(ls[0],ly,.8+rand(i*6.1)*1.100,0,7);x.fill()}}
     // Hills, far to near. Each takes on less of the sky and more of the land.
     var month=Sky.local(m.ms).getUTCMonth(),warm0=here.lat<0?month<3||month>9:month>3&&month<10,land=mix(hex('#03050a'),hex(here.land[warm0?1:0]),ease(-8,16,sun)*(1-grey*.4)),haze=mix(col[3],col[2],.35),veil=mix(haze,mix(hex('#141a24'),hex('#dfe4e6'),ease(-9,10,sun)),o.kind==='rain'?.16:.7);
     var opposite=Math.max(0,-Math.cos((m.sun.az-o.look)*D))*ease(-3,1,sun)*(1-ease(5,14,sun))*(1-grey);
     var snowy=here.snow&&!(here.summer&&month+1>=here.summer[0]&&month+1<=here.summer[1]);
-    [.46,.68,.86,.97].forEach(function(t,layer){
-    // Open water, where there is any: the sky laid flat and darker, with the light running down it.
-      if(layer===2&&here.sea&&here.sea.indexOf('1')>=0){var deepw=mix(mix(col[1],col[2],.5),hex('#050a12'),.62);g=x.createLinearGradient(0,Yh,0,o.height);g.addColorStop(0,css(mix(col[3],deepw,.45)));g.addColorStop(.3,css(deepw));g.addColorStop(1,css(mix(deepw,hex('#04060a'),.6)));x.fillStyle=g;x.fillRect(L,Yh-.4,W,H);
-      x.save();x.beginPath();x.rect(L,Yh,W,H);x.clip();x.globalAlpha=.34;x.translate(0,Yh);x.scale(1,-.62);var deep0=Math.min(330,Yh-T);x.drawImage(canvas,0,(Yh-deep0+o.bleed.y)*q,W*q,deep0*q,L,0,W,deep0);x.restore();
-      for(var rp=0;rp<70;rp++){var ry=Yh+3+Math.pow(rand(rp*2.7),1.600)*(o.height-Yh),rw=60+rand(rp*4.4)*260;x.fillStyle=css(rand(rp)>.5?mix(col[2],col[3],.5):deepw,.05+.07*rand(rp*6));x.fillRect(L+rand(rp*8.1)*W-rw/2,ry,rw,1+rand(rp)*1.600)}
-      glitter(0,1)}
+    function hill(t,layer){
+      if(layer===2&&here.sea&&here.sea.indexOf('1')>=0)water();
       // Over open water there is no near shore: the view ends at the far one.
       if(here.open&&layer>1){if(layer===2&&night>.05&&here.dim&&!here.marks)harbor();return}
       var c=mix(haze,land,wet?t*.8+.1:t);if(layer===0&&opposite)c=mix(c,hex('#d08066'),opposite*.6);if(moonlight)c=mix(c,hex('#5b6a86'),.10*moonlight*(1-t));
@@ -160,13 +174,15 @@ var SkyPaint=(function(){
       if(o.kind==='fog'||wet){var f=o.kind==='fog'?[.94,.9,.8,.5][layer]*(.4+.6*weight):[.55,.35,.12,0][layer],top=Yh-(o.kind==='fog'?[220,130,50,-25][layer]:120);g=x.createLinearGradient(0,top,0,top+190);g.addColorStop(0,css(veil,0));g.addColorStop(.6,css(veil,f));g.addColorStop(1,css(veil,f*.8));x.fillStyle=g;x.fillRect(L,top,W,H)}
       // Even clear air has depth: a breath of the sky's own color settles between the far ridges, more of it under cloud.
       else if(layer<3){var air=[.5,.34,.16][layer]*(.65+.35*Math.min(1,(o.cover||0)*2))*(1-.65*night),from=Yh-[210,130,60][layer],foot=here.sea?0:20;g=x.createLinearGradient(0,from,0,Yh+foot);g.addColorStop(0,css(haze,0));g.addColorStop(1,css(haze,air));x.fillStyle=g;x.fillRect(L,from,W,Yh+foot-from);if(!here.sea){g=x.createLinearGradient(0,Yh+20,0,Yh+120);g.addColorStop(0,css(haze,air));g.addColorStop(1,css(haze,0));x.fillStyle=g;x.fillRect(L,Yh+20,W,100)}}
-      // The town, once it is dark.
-      if(layer===2&&night>.05&&here.town!==0)for(var i=0;i<150;i++){var la=Math.floor(rand(i*5.3)*360),dd=((la-o.look+540)%360)-180;if(Math.abs(dd)>62||Sky.wet(la))continue;var ls=spot(0,la+rand(i*2.9)),ly=Yh-Sky.ridge(2,la)*o.hills*S*D+14+Math.pow(rand(i*8.8),1.500)*62;x.fillStyle='rgba(255,'+Math.round(190+rand(i)*50)+',130,'+(night*(.25+.6*rand(i*4.4))*(o.kind==='fog'?.4:1))+')';x.beginPath();x.arc(ls[0],ly,.8+rand(i*6.1)*1.100,0,7);x.fill()}});
+      if(layer===2&&night>.05&&here.town!==0)town()}
     // Fog that can move: a low bank of it along the ridges, thin at every edge.
-    if(o.air&&o.kind==='fog'){var bank=tinted(cloud(.8),css(veil),css(veil)),two=doubled(bank),tx=two.getContext('2d');tx.globalCompositeOperation='destination-in';g=tx.createLinearGradient(0,0,0,two.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'#000');tx.fillStyle=g;tx.fillRect(0,0,two.width,two.height);
-      var broad=Math.max(2300,W);o.drift={sheet:two,wide:broad,at:o.at||0,top:Yh-330,high:480,much:.5*weight,pace:5}}
+    function bank(){
+      if(o.air&&o.kind==='fog'){var bank=tinted(cloud(.8),css(veil),css(veil)),two=doubled(bank),tx=two.getContext('2d');tx.globalCompositeOperation='destination-in';g=tx.createLinearGradient(0,0,0,two.height);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'#000');tx.fillStyle=g;tx.fillRect(0,0,two.width,two.height);
+        var broad=Math.max(2300,W);o.drift={sheet:two,wide:broad,at:o.at||0,top:Yh-330,high:480,much:.5*weight,pace:5}}}
     // The foot of the land falls quiet, so the apps need nothing behind them.
-    g=x.createLinearGradient(0,Yh+10,0,o.height);g.addColorStop(0,css(mix(land,hex('#04060a'),.5),0));g.addColorStop(1,css(mix(land,hex('#04060a'),.72),.92));x.fillStyle=g;x.fillRect(L,Yh,W,H);
+    function foot(){
+      g=x.createLinearGradient(0,Yh+10,0,o.height);g.addColorStop(0,css(mix(land,hex('#04060a'),.5),0));g.addColorStop(1,css(mix(land,hex('#04060a'),.72),.92));x.fillStyle=g;x.fillRect(L,Yh,W,H);}
+    open();darkness();planets();moon();sunlight();overhead();[.46,.68,.86,.97].forEach(hill);bank();foot();
     // Grain as fine as the screen itself.
     x.setTransform(1,0,0,1,0,0);x.fillStyle=noiseTile(x);x.fillRect(0,0,canvas.width,canvas.height);x.setTransform(q,0,0,q,o.bleed.x*q,o.bleed.y*q)}
   return{paint:paint,held:function(){return Object.keys(clouds).length},

@@ -25,9 +25,9 @@ if [ -d .git ]; then git ls-files -z | while IFS= read -r -d '' f; do [ -e "$NEW
 if [ ! -d .git ] || { [ "$(git rev-list --all --count)" -le 1 ] && [ -z "$(git remote)" ]; }; then
   rm -rf .git; git init -q -b main; git add -A
   # No name or address of a person until the owner chooses one: git commit --amend --reset-author
-  export GIT_AUTHOR_NAME="${AUTHOR_NAME:-Gallery Home}" GIT_AUTHOR_EMAIL="${AUTHOR_EMAIL:-noreply@example.invalid}" GIT_AUTHOR_DATE="$WHEN +0000" GIT_COMMITTER_DATE="$WHEN +0000"
+  export GIT_AUTHOR_NAME="${AUTHOR_NAME:-Picturelight}" GIT_AUTHOR_EMAIL="${AUTHOR_EMAIL:-noreply@example.invalid}" GIT_AUTHOR_DATE="$WHEN +0000" GIT_COMMITTER_DATE="$WHEN +0000"
   export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-  git commit -q -m "Gallery Home: a Home screen for LG televisions
+  git commit -q -m "Picturelight: a Home screen for LG televisions
 
 Co-Authored-By: Claude Code <noreply@anthropic.com>"
   node checks/private.js --owner="$SRC" $ALLOW || { echo "The commit holds something private. Do not publish it."; exit 1; }

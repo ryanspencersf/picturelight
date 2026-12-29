@@ -50,11 +50,11 @@ final class ScreenTests: XCTestCase {
         tv.pressAndWait("get-devmode"); tv.pressAndWait("sign-in"); tv.pressAndWait("mode"); press("The TV has restarted"); title("Type the passphrase"); picture("passphrase")
         tv.pressAndWait("open-devmode"); tv.pressAndWait("key-server"); type("zzzzz9"); press("Connect"); title("did not fit"); XCTAssertEqual(js("document.querySelector('input').value") as? String, ""); picture("wrong-passphrase")
         type(tv.now.passphrase); press("Connect"); title("Here is your TV"); XCTAssertEqual(js("document.querySelector('dl').textContent.indexOf('webOS 6')>0") as? Bool, true); picture("check")
-        press("Put Gallery Home"); title("Putting Gallery Home"); picture("installing"); title("Answer two questions"); picture("pair")
+        press("Put Picturelight"); title("Putting Picturelight"); picture("installing"); title("Answer two questions"); picture("pair")
         tv.pressAndWait("ok"); tv.pressAndWait("allow"); title("Now press Home"); picture("press"); press("LG’s own Home"); title("LG’s Home opened instead"); picture("lg-instead"); press("Tell someone"); title("Read it, then send it"); picture("report"); press("Go back"); title("LG’s Home opened instead"); press("Start it again"); title("Now press Home"); tv.pressAndWait("home"); title("heard you"); picture("heard")
         press("Yes"); title("One thing to do"); picture("reminder"); press("Remind me"); title("Check your calendar"); press("Continue"); title("Where is your TV?"); picture("town"); type("Springfield, Illinois"); press("Search"); title("Which one is yours?"); picture("town-list")
         press("Illinois"); title("Springfield it is"); picture("town-saved"); press("Continue"); title("is on your TV"); picture("done")
-        press("Take it off"); title("Take Gallery Home off this TV?"); picture("undo"); press("Take it off"); title("Press Home once more"); picture("undo-press"); press("Yes"); title("LG’s Home is back"); picture("undone")
+        press("Take it off"); title("Take Picturelight off this TV?"); picture("undo"); press("Take it off"); title("Press Home once more"); picture("undo-press"); press("Yes"); title("LG’s Home is back"); picture("undone")
         press("Start over"); title("Paintings on your LG TV")
     }
 

@@ -13,7 +13,8 @@
   function soften(ms){[0,1].forEach(function(n){if(seen(n))make(n,ms)});makeRest(ms+500)}
   // Only one of them ever fades at a time. The lighter one is put in place, or taken away, while the deeper covers it.
   var depth=0,coverTimer;
-  function put(l,x,now){l.style.transition=now?'none':'';l.style.opacity=x;if(now)void l.offsetWidth}
+  // One that nobody can see is hidden as well: at no opacity it would still be blended over the whole screen in every frame.
+  function put(l,x,now){l.classList.toggle('on',x>0);l.style.transition=now?'none':'';l.style.opacity=x;if(now)void l.offsetWidth}
   function focusBehind(){var to=H.resting?0:Math.min(H.row(),opt.steps),was=depth;if(to===was){if(!to)put(levels[0],H.resting?0:opt.first);return}depth=to;if(to)make(to-1,1);clearTimeout(coverTimer);
     if(to===2){put(levels[1],1);coverTimer=setTimeout(function(){put(levels[0],0,true)},opt.soften+60)}
     else if(was===2){if(to)put(levels[0],1,true);put(levels[1],0)}
@@ -32,7 +33,7 @@
     start:function(){
       art=null;depth=0;made=[];gallery=H.el('gallery fill');levels=[1,2].map(function(){return H.el('soft fill')});H.el('shade foot');H.el('shade head');
       time=H.el('when inkable',H.time);tools=H.el('tools inkable');corner=H.el('corner inkable');
-      var top=null;['Gallery','Inputs','Settings'].forEach(function(n){var b=document.createElement('button');b.setAttribute('aria-label',n);b.innerHTML=H.icon(n,32);tools.appendChild(b);var i=H.add(b,{grow:1.1});top=top||i});H.playingLine(tools,top);
+      H.tools(tools,['Gallery','Inputs','Settings']);
       grid=H.grid({columns:5,left:96,width:1728,climbs:true,top:function(){return 1080-84-opt.raise-opt.height},height:function(){return opt.height},gap:function(){return opt.gap},
         face:function(a){return'<span>'+mark(a,opt.mark,'#f6f0e4')+'</span><span class="lit">'+mark(a,opt.mark,'#1a1714')+'</span>'}})},
     stop:function(){clearTimeout(cornerTimer);clearTimeout(coverTimer);clearTimeout(making);made=[];if(art)art.small=null},

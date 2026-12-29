@@ -5,12 +5,30 @@ shutil.rmtree(O,ignore_errors=True);os.makedirs(O)
 for f in os.listdir(D):
     if re.search(r'\.(js|css)$',f) and f!='hint.js':shutil.copy(D+'/'+f,O)
 shutil.copy(A+'/icon.png',O)
+if os.path.isdir(D+'/art'):shutil.copytree(D+'/art',O+'/art',ignore=shutil.ignore_patterns('.*')) # what the themes draw with
 for f in('tv-first.js','more-marks.js','spotify.js','platform-webos.js','tv-shell.js','tv.css'):shutil.copy(T+'/'+f,O)
+# A curved shape more than 64 units across is drawn the slow way, and a page with several of those is drawn in another way altogether. Each time that
+# changes, everything on the screen is drawn afresh, which stops the TV for most of a second. So every mark is written small; it looks the same.
+NUM=r'[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?'
+def small(box,body):
+    k=60/max(float(x) for x in box.split()[2:])
+    if k>=60/64:return box,body
+    n=lambda x:('%.4f'%(float(x)*k)).rstrip('0').rstrip('.')
+    def path(d):
+        out=''
+        for c,a in re.findall(r'([a-zA-Z])([^a-zA-Z]*(?:e[-+]?\d+[^a-zA-Z]*)*)',d):
+            if c in'aA': # how far it is turned and its two flags are not lengths
+                l=re.findall(r'(%s)[\s,]*(%s)[\s,]*(%s)[\s,]*([01])[\s,]*([01])[\s,]*(%s)[\s,]*(%s)'%((NUM,)*5),a);out+=c+' '.join(' '.join((n(x[0]),n(x[1]),x[2],x[3],x[4],n(x[5]),n(x[6]))) for x in l)
+            else:out+=c+' '.join(n(x) for x in re.findall(NUM,a))
+        return out
+    body=re.sub(r'(?<= d=")[^"]*',lambda g:path(g.group()),body)
+    body=re.sub(r'(?<= )(points|cx|cy|rx|ry|r|x|y|width|height)="([^"]*)"',lambda g:g.group(1)+'="'+' '.join(n(x) for x in re.findall(NUM,g.group(2)))+'"',body)
+    return ' '.join(n(x) for x in box.split()),re.sub(r'translate\(([^)]*)\)',lambda g:'translate('+' '.join(n(x) for x in re.findall(NUM,g.group(1)))+')',body)
 m=json.load(open(T+'/marks.json'));marks={}
 if os.path.exists(T+'/brand-marks.json') and not os.environ.get('NO_LOGOS'): # from tools/get-logos.js, never in git
     b=json.load(open(T+'/brand-marks.json'));m={k:m[k]+b[k] for k in('apps','symbols')}
 for a,x in zip(m['apps'],m['symbols']):
-    g=re.match(r'<symbol[^>]*viewBox="([^"]+)"[^>]*>(.*)</symbol>$',x,re.S);marks[a['id']]={'box':g.group(1),'ratio':a['ratio'],'body':g.group(2)}
+    g=re.match(r'<symbol[^>]*viewBox="([^"]+)"[^>]*>(.*)</symbol>$',x,re.S);box,body=small(g.group(1),g.group(2));marks[a['id']]={'box':box,'ratio':a['ratio'],'body':body}
 open(O+'/tv-marks.js','w').write('window.MARKS='+json.dumps(marks)+';\n')
 p=open(D+'/index.html').read()
 # Themes the owner has not approved yet stay out of the real Home; the test copy still has them.

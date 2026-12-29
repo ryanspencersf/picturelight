@@ -48,7 +48,7 @@ public final class PageWindow: NSObject, WKScriptMessageHandler, WKNavigationDel
     public func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         decisionHandler(a.request.url?.isFileURL == true && a.navigationType == .other ? .allow : .cancel)
     }
-    public func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { NSLog("Gallery Home Setup: a page did not load") }
+    public func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { NSLog("Picturelight Setup: a page did not load") }
     public func windowWillClose(_ n: Notification) { closed?() }
 }
 
@@ -57,7 +57,7 @@ public final class SetupWindow {
     public let page: PageWindow, flow: Flow
     public init(flow: Flow, screens: URL) {
         self.flow = flow
-        page = PageWindow(title: "Gallery Home Setup", page: screens.appendingPathComponent("index.html"), size: NSSize(width: 1160, height: 740), least: NSSize(width: 940, height: 640))
+        page = PageWindow(title: "Picturelight Setup", page: screens.appendingPathComponent("index.html"), size: NSSize(width: 1160, height: 740), least: NSSize(width: 940, height: 640))
         flow.changed = { [weak page] in page?.show($0) }
         flow.open = { NSWorkspace.shared.open($0) }
         flow.save = { [weak page] name, text, done in
@@ -83,7 +83,7 @@ public final class AppHost: NSObject, NSApplicationDelegate {
         signal(SIGPIPE, SIG_IGN)
         let app = NSApplication.shared; app.delegate = self; app.setActivationPolicy(.regular)
         let bar = NSMenu(), first = NSMenuItem(), edit = NSMenuItem(), menu = NSMenu(), em = NSMenu(title: "Edit"); bar.addItem(first); bar.addItem(edit)
-        let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Gallery Home Setup"
+        let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "Picturelight Setup"
         menu.addItem(withTitle: "Hide \(name)", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"); menu.addItem(.separator())
         menu.addItem(withTitle: "Quit \(name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"); first.submenu = menu
         for (t, a, k) in [("Undo", "undo:", "z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a")] { em.addItem(withTitle: t, action: Selector((a)), keyEquivalent: k) }

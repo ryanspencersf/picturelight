@@ -1,0 +1,18 @@
+/* What Tondo, Edo, Folio, Luna, Terra and Cabinet share. As in core.css: Chrome 79, and only transform and opacity move. */
+:root{--hint:.2;--others:.56;--ground:#101012;--panel:#26262a;--pale:#d8d2c6;--deep:#161618;--tone:#efe3c8}
+/* Inputs and Settings. */
+.doors{transition:opacity 220ms}.doors button{width:64px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:center;opacity:.85}.doors .focus{opacity:1}
+.resting .doors{opacity:0;pointer-events:none;transition:opacity 380ms ease-in-out}
+.doors.across{display:flex}.doors.across button+button{margin-left:14px}
+/* The chosen app: its mark again in the other color, on a plate of its own. */
+.tile .over{opacity:0}.tile.focus .over{opacity:1}
+/* A list goes under the edges of the page: a strip of the page's own color, thinning away. The upper one is there only once something has gone up. */
+.edge{pointer-events:none;z-index:1;transition:opacity 200ms}.edge.head{top:0;height:210px;opacity:0;background:linear-gradient(currentColor 62%,transparent)}.edge.foot{bottom:0;height:150px;background:linear-gradient(transparent,currentColor)}
+.gone-up .edge.head{opacity:1}.at-end .edge.foot,.resting .edge{opacity:0!important}
+/* A device is its name, like a mark among the marks, and takes the plate when it is chosen. --mark is the color of what lies there, --plate and --on
+   that of what is chosen. */
+.tondo .tile.source:not(.live),.edo .tile.source:not(.live),.folio .tile.source:not(.live),.luna .tile.source:not(.live),.terra .tile.source:not(.live){background:transparent}
+.tondo .tile .source-name,.edo .tile .source-name,.folio .tile .source-name,.luna .tile .source-name,.terra .tile .source-name,.cabinet .tile .source-name{color:var(--mark)}
+.tondo .tile.source.focus:not(.live),.edo .tile.source.focus:not(.live),.folio .tile.source.focus:not(.live),.cabinet .tile.source.focus:not(.live){background:var(--plate)}
+.tondo .tile.source.focus:not(.live) .source-name,.edo .tile.source.focus:not(.live) .source-name,.folio .tile.source.focus:not(.live) .source-name,.cabinet .tile.source.focus:not(.live) .source-name{color:var(--on)}
+.tondo .tile.source.focus:not(.live)::before,.edo .tile.source.focus:not(.live)::before,.folio .tile.source.focus:not(.live)::before,.cabinet .tile.source.focus:not(.live)::before{opacity:0}

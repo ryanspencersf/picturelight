@@ -12,5 +12,6 @@ http.createServer((q,r)=>{const u=new URL(q.url,'http://x');let p=decodeURICompo
   const m=/^\/photos\/([0-9a-f]+(?:-s)?\.jpg)$/.exec(p);if(here&&m)return fs.readFile(own+'/'+m[1],(e,b)=>e?r.writeHead(404).end():send(b));
   const f=path.join(root,p);if(!f.startsWith(root+path.sep))return r.writeHead(403).end();
   fs.readFile(f,(e,b)=>{if(e)return r.writeHead(404).end();
-    const pub=u.searchParams.has('public');if(here&&p==='/index.html'&&fs.existsSync(own+'/photos.js')&&(!pub||list('samples.json').length))b=String(b).replace('<script src="library.js"></script>','$&<script src="own/photos.js'+(pub?'?public':'')+'"></script>').replace('<script src="keys.js"></script>','<script src="own/album.js"></script>$&');
+    const pub=u.searchParams.has('public');if(here&&p==='/index.html'&&!pub)b=String(b).replace('<script src="marks.js"></script>','<script src="new/try.js"></script>$&'); // moves the time of day
+    if(here&&p==='/index.html'&&fs.existsSync(own+'/photos.js')&&(!pub||list('samples.json').length))b=String(b).replace('<script src="library.js"></script>','$&<script src="own/photos.js'+(pub?'?public':'')+'"></script>').replace('<script src="keys.js"></script>','<script src="own/album.js"></script>$&');
     send(b)})}).listen(+process.env.PORT||4173,'127.0.0.1');

@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "GalleryHomeSetup",
+    name: "PicturelightSetup",
     platforms: [.macOS(.v12)],
     targets: [
         .target(name: "SetupKit"),

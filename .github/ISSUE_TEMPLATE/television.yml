@@ -16,7 +16,7 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: Gallery Home version}
+    attributes: {label: Picturelight version}
     validations: {required: true}
   - type: dropdown
     id: how

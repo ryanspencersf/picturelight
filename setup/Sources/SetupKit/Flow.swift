@@ -45,7 +45,7 @@ public final class Flow {
     private let line = DispatchQueue(label: "setup")
     private let slow: Double
 
-    /// Models Gallery Home was made on, and the oldest webOS it is written for. See COMPATIBILITY.md.
+    /// Models Picturelight was made on, and the oldest webOS it is written for. See COMPATIBILITY.md.
     static let madeOn = ["OLED65G1PUA"], oldest = 5
 
     public init(net: Net, vault: Vault, packages: URL, search: TownSearch? = nil) {
@@ -95,7 +95,7 @@ public final class Flow {
         case "town-pick": if let i = Int(value), look.towns.indices.contains(i) { settle(look.towns[i]) }
         case "done": look.problem = nil; look.screen = "done"
         case "report": writeReport()
-        case "report-save": if let r = look.report { save?("What happened with Gallery Home.txt", r) { [weak self] in self?.look.saved = true } }
+        case "report-save": if let r = look.report { save?("What happened with Picturelight.txt", r) { [weak self] in self?.look.saved = true } }
         case "report-close": closeReport()
         case "undo-go": undo(released: false)
         case "released": undo(released: true)
@@ -405,9 +405,9 @@ enum Reminder {
         f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyyMMdd'T'HHmmss"
         let day = cal.date(bySettingHour: 19, minute: 0, second: 0, of: cal.date(byAdding: .day, value: 28, to: now)!)!
         let stamp = f.string(from: now)
-        return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gallery Home Setup//EN", "BEGIN:VEVENT", "UID:\(UUID().uuidString)", "DTSTAMP:\(stamp)",
+        return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Picturelight Setup//EN", "BEGIN:VEVENT", "UID:\(UUID().uuidString)", "DTSTAMP:\(stamp)",
                 "DTSTART:\(f.string(from: day))", "DURATION:PT10M", "RRULE:FREQ=WEEKLY;INTERVAL=4", "SUMMARY:Press Extend on the TV",
-                "DESCRIPTION:Open LG’s Developer Mode app on the TV and press Extend.\\nWithout this\\, LG removes Gallery Home when the time runs out.",
+                "DESCRIPTION:Open LG’s Developer Mode app on the TV and press Extend.\\nWithout this\\, LG removes Picturelight when the time runs out.",
                 "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Press Extend on the TV", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].joined(separator: "\r\n")
     }
 }

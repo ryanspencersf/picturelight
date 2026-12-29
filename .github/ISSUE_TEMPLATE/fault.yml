@@ -15,7 +15,7 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: Gallery Home version and theme}
+    attributes: {label: Picturelight version and theme}
     validations: {required: true}
   - type: textarea
     id: what

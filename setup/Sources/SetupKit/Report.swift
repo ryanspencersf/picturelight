@@ -20,7 +20,7 @@ struct Report {
             if e.name == "foreground" {
                 // What someone watches is nobody's business.
                 let id = e.fields["id"] as? String ?? ""
-                return s + (id == Television.homeID ? ": Gallery Home" : id.hasPrefix("com.webos.app.home") ? ": LG's Home" : ": some other app")
+                return s + (id == Television.homeID ? ": Picturelight" : id.hasPrefix("com.webos.app.home") ? ": LG's Home" : ": some other app")
             }
             for k in ["message", "state", "reason"] { if let v = e.fields[k] as? String, v.range(of: #"^[A-Za-z][A-Za-z_-]{0,30}( [0-9]{1,3})?$"#, options: .regularExpression) != nil { s += ", \(v)" } }
             if let c = e.fields["code"] as? Int, (-999...999).contains(c) { s += ", code \(c)" }
@@ -32,10 +32,10 @@ struct Report {
 
     static func write(look: Look, steps: [Step], built: String, extra: [String], helper: [String], hide: [String]) -> String {
         let v = ProcessInfo.processInfo.operatingSystemVersion, start = steps.first?.at ?? Date()
-        var s = ["What happened with Gallery Home", "",
-                 "This was written by Gallery Home Setup for someone who is helping you. Nothing has been sent: read it first, then send it yourself if you like.",
+        var s = ["What happened with Picturelight", "",
+                 "This was written by Picturelight Setup for someone who is helping you. Nothing has been sent: read it first, then send it yourself if you like.",
                  "It leaves out your name, your town, addresses, the key, the passphrase, the TV's serial number, and the names of the apps you use.", "",
-                 "THIS APP", "Gallery Home \(look.version), built from \(built)", "macOS \(v.majorVersion).\(v.minorVersion)\(look.pretend ? ", with the pretend TV" : "")", "", "THE TV"]
+                 "THIS APP", "Picturelight \(look.version), built from \(built)", "macOS \(v.majorVersion).\(v.minorVersion)\(look.pretend ? ", with the pretend TV" : "")", "", "THE TV"]
         if let f = look.facts {
             s += ["Model: \(f.model ?? "it did not say")", "webOS: \(f.release ?? "it did not say")", "Firmware: \(f.firmware ?? "it did not say")", "Free space: \(f.freeKB.map { "\($0 / 1024) MB" } ?? "it did not say")",
                   "Before setup: Home \(f.home), helper \(f.helper), others \(f.others.isEmpty ? "none" : f.others.joined(separator: ", "))"]

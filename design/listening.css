@@ -20,7 +20,8 @@
 .listening .behind,.listening .top,.listening .past,.listening .top>*,.listening .past>*{position:absolute}.listening .behind,.listening .top,.listening .past{top:0;left:0}
 .listening.lifted .behind{pointer-events:none}
 .listening .time,.listening .status{z-index:1}
-.listening .still{opacity:0;will-change:opacity;transition:opacity 560ms cubic-bezier(.35,0,.3,1);pointer-events:none}.listening .still canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+/* It goes with the apps: most of it happens at once, and it is done as they land. */
+.listening .still{opacity:0;will-change:opacity;transition:opacity 230ms cubic-bezier(.15,.7,.3,1);pointer-events:none}.listening .still canvas{position:absolute;top:0;left:0;width:100%;height:100%}
 /* Two distances only, measured between what can be seen: 72 between the clock, the lead, what came before and the apps;
    28 between a heading, its tiles and their names. */
 /* What it was on: a cover, a live window for a connected device, or the app's own tile. */

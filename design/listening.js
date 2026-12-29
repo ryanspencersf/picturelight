@@ -48,7 +48,6 @@
     else d.innerHTML='<div class="huge">'+sign(s,s.app&&s.app.ratio>1.700?680:820,'rgb('+c+')')+'</div><div class="fade" style="background:linear-gradient(to right,#08080a 30%,rgba(8,8,10,0) 74%),linear-gradient(to top,#08080a 14%,rgba(8,8,10,0) 58%)"></div>';
     Motion.dissolve(ground,d,ms)}
   function sheet(url){var i=document.createElement('i');i.style.backgroundImage='url("'+url+'")';return i}
-  function ready(url,done){var i=new Image();i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(go,go)};function go(){done(i)}i.src=url}
 
   // Before there is any history: a greeting, and the apps close at hand.
   var NOTHING={none:true};
@@ -59,7 +58,7 @@
     dress();sleeve.style.width=wide+'px';lead.style.width=wide+'px';hero.style.left=96+wide+56+'px';hero.style.width=1728-wide-56+'px';seat();
     line.innerHTML='<span></span><em></em>';line.firstChild.textContent=s.song?s.artist||s.name:s.port||'Last open';line.lastChild.textContent=when(s.at);fill();changed();
     if(again)return;H.watch();
-    var d=document.createElement('div');d.className='plate';if(s.song&&s.cover)ready(s.cover,function(){if(shown===s)Motion.dissolve(sleeve,sheet(s.cover),380)});
+    var d=document.createElement('div');d.className='plate';if(s.song&&s.cover)H.load(s.cover,function(){if(shown===s)Motion.dissolve(sleeve,sheet(s.cover),380)});
     else{d.style.background=lift(s.plate);d.innerHTML=sign(s,s.device?92:104,'brand')+(s.live&&Platform.sample?'<div class="live-now">Live</div>':'');Motion.dissolve(sleeve,d,300)}
     backdrop(s,420)}
   function show(s){if(alike(s,shown)&&!!s.current===!!shown.current&&title.firstChild){shown=s;clearTimeout(swapTimer);title.classList.remove('swap');line.classList.remove('swap');fill();return}
@@ -70,9 +69,11 @@
      Otherwise: pictures from the person's own choice, drifting, each named for a moment. Nothing bright ever stays still. */
   function songRoom(s){var d=document.createElement('div');d.className='songs';d.innerHTML='<div class="float"><div class="cover"></div><div class="words"><b></b><span></span><div class="run"><i></i></div></div></div>';
     d.querySelector('b').textContent=s.title;d.querySelector('span').textContent=s.artist;d.querySelector('.words').style.fontFamily='"'+(TYPE[opt.type]||TYPE.Newsreader)[1]+'"';d.classList.toggle('long',s.title.length>22);
-    ready(s.cover,function(i){d.querySelector('.cover').style.backgroundImage='url("'+s.cover+'")';d.insertBefore(softCopy(i,'50% 50%',8,.62),d.firstChild);d.classList.add('here')});
-    var f=d.querySelector('.float');if(f.animate){floats=f.animate([[250,250],[430,330],[520,190],[330,96],[130,170],[140,350],[250,250]].map(function(p){return{transform:'translate('+p[0]+'px,'+p[1]+'px)',easing:'ease-in-out'}}),{duration:420000,iterations:Infinity})}return d}
-  function pictureRoom(done){var a=Collection.next();fetchOne(pictureAt(a,1920));function fetchOne(url){var i=new Image();i.onload=function(){(i.decode?i.decode():Promise.resolve()).then(go,go)};i.onerror=function(){Collection.forget(a);setTimeout(function(){if(H.resting&&!H.asleep())pictureRoom(done)},2000)};function go(){var d=document.createElement('div'),l=H.layer(a,i),w=document.createElement('p');d.className='wall';w.innerHTML='<b></b> <span></span>';w.firstChild.textContent=a.title;w.lastChild.textContent=a.artist;d.appendChild(l);d.appendChild(w);done(d,l)}i.src=url}}
+    H.load(s.cover,function(i){d.querySelector('.cover').style.backgroundImage='url("'+s.cover+'")';d.insertBefore(softCopy(i,'50% 50%',8,.62),d.firstChild);d.classList.add('here')});
+    var f=d.querySelector('.float');if(f.animate){floats=Motion.slowly(f,[[250,250],[430,330],[520,190],[330,96],[130,170],[140,350],[250,250]].map(function(p){return{transform:'translate('+p[0]+'px,'+p[1]+'px)',easing:'ease-in-out'}}),{duration:420000})}return d}
+  function pictureRoom(done){var a=Collection.next();
+    H.load(pictureAt(a,1920),function(i){var d=document.createElement('div'),l=H.layer(a,i),w=document.createElement('p');d.className='wall';w.innerHTML='<b></b> <span></span>';w.firstChild.textContent=a.title;w.lastChild.textContent=a.artist;d.appendChild(l);d.appendChild(w);done(d,l)},
+      function(){Collection.forget(a);setTimeout(function(){if(H.resting&&!H.asleep())pictureRoom(done)},2000)})}
   function furnish(ms){clearTimeout(roomTimer);if(!H.resting||H.asleep())return;var s=cards.top;
     if(s&&s.song&&s.cover){roomFor=s;var old=floats;Motion.dissolve(room,songRoom(s),ms,function(){if(old)old.cancel()});dim();return}
     roomFor=null;if(floats){floats.cancel();floats=null}var mine=++turn;pictureRoom(function(d,l){if(mine!==turn||!H.resting||H.asleep()||roomFor)return;Motion.dissolve(room,d,room.firstChild?1600:ms);Motion.drift(l,1.06,60);roomTimer=setTimeout(function(){furnish(1600)},Math.max(1,H.options.rotate||5)*60000)})}
@@ -121,7 +122,7 @@
       function get(s){return page.querySelector(s)}
       sleeve=get('.sleeve');hero=get('.hero');title=get('.title');line=get('.line');deck=get('.deck');before=get('.before');behind=get('.behind');
       function add(parent,name,html,info){var b=document.createElement('button');b.setAttribute('aria-label',name);b.innerHTML=html;parent.appendChild(b);return H.add(b,info)}
-      room=H.el('room fill');var first=['Inputs','Settings'].map(function(n){return add(status,n,H.icon(n,30),{grow:1.12})})[0];H.playingLine(status,first);
+      room=H.el('room fill');H.tools(status,['Inputs','Settings'],30,1.12);
       lead=get('.lead');lead.item=H.add(lead,{lead:true,quick:true,grow:1.03,app:{id:'',name:''}});
       add(deck,'Previous',solid('prev'),{deck:true,grow:1.12,ok:function(){Playing.skip(-1)}});
       play=(this.play=add(deck,'Play or pause',solid('pause'),{deck:true,grow:1.12,ok:Playing.toggle})).el;

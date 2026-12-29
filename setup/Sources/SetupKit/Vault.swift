@@ -15,10 +15,10 @@ public final class Vault {
     public var hostsFile: URL { folder.appendingPathComponent("known-tv") }
     private var savedFile: URL { folder.appendingPathComponent("tv.json") }
     private var townFile: URL { folder.appendingPathComponent("town.json") }
-    public var reminderFile: URL { folder.appendingPathComponent("Keep Gallery Home.ics") }
+    public var reminderFile: URL { folder.appendingPathComponent("Keep Picturelight.ics") }
 
     public init(folder: URL? = nil) {
-        self.folder = folder ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Gallery Home Setup")
+        self.folder = folder ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Picturelight Setup")
     }
 
     /// Only this Mac account can open the folder or anything in it.

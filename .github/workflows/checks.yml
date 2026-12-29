@@ -22,7 +22,7 @@ jobs:
       - name: Private things
         run: node checks/private.js
       - name: Build
-        run: python3 -I build-home.py out com.local.galleryhome 0.0.0 "Gallery Home"
+        run: python3 -I build-home.py out com.local.galleryhome 0.0.0 "Picturelight"
       - name: Code
         run: node checks/lint.js out
       - name: Words

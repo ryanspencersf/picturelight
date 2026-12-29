@@ -1,4 +1,6 @@
-# Gallery Home
+# Picturelight
+
+*A picture light is the small lamp above a painting.*
 
 A different Home screen for LG televisions. Press Home, and instead of rows of advertising you get a painting, the sky outside, or what you had on last, with your apps and devices along the bottom. When the TV is left alone, the picture stays.
 
@@ -14,7 +16,7 @@ There are no ads, no account and nothing to pay. It goes on without rooting the 
 
 **Sfumato.** The picture first. The apps rise as it softens.
 
-![Sfumato: Saturn from the Cassini spacecraft, with app names over it](docs/pictures/sfumato.jpg)
+![Sfumato: a spiral galaxy with app names over it](docs/pictures/sfumato.jpg)
 
 **Plain Air.** The sky outside, right now: the real Sun, Moon, planets, stars and weather over your own town, or over Yosemite, Cape Town, Mount Fuji and others.
 
@@ -27,6 +29,30 @@ There are no ads, no account and nothing to pay. It goes on without rooting the 
 **Almanac.** Where today sits in the year.
 
 ![Almanac: a line about the season over the curve of the year](docs/pictures/almanac.jpg)
+
+**Edo.** One of six Hiroshige prints, chosen by your weather and the hour.
+
+![Edo: a woodblock print beside the apps](docs/pictures/edo.jpg)
+
+**Luna.** Tonight’s Moon, lit as it is right now.
+
+![Luna: the Moon as it is tonight, with the apps](docs/pictures/luna.jpg)
+
+**Terra.** Earth, with day and night where they really are and your town in view.
+
+![Terra: the Earth, with the apps](docs/pictures/terra.jpg)
+
+**Tondo.** A clock made of today’s sky.
+
+![Tondo: a round clock in the colors of the sky](docs/pictures/tondo.jpg)
+
+**Folio.** What is in flower or ripe now, from old botanical plates.
+
+![Folio: a botanical plate, with the apps](docs/pictures/folio.jpg)
+
+**Cabinet.** The useful things, each in its own tile.
+
+![Cabinet: tiles for the time, the weather and the apps](docs/pictures/cabinet.jpg)
 
 **Album** is for your own photos, and appears once you have added some.
 
@@ -50,7 +76,7 @@ Tried on **one TV: an LG OLED G1 from 2021, with webOS 6**. Other sets from 2021
 
 LG lets people add their own apps with something it calls **Developer Mode**. It is free and needs an LG account.
 
-**Developer Mode runs out.** People report about 1,000 hours, or six weeks. When it ends, LG removes Gallery Home and its own Home comes back. To keep it, open LG's Developer Mode app every few weeks and choose Extend. Nothing in this project can do that for you, and LG could change the rules.
+**Developer Mode runs out.** People report about 1,000 hours, or six weeks. When it ends, LG removes Picturelight and its own Home comes back. To keep it, open LG's Developer Mode app every few weeks and choose Extend. Nothing in this project can do that for you, and LG could change the rules.
 
 There are two ways, both described in [docs/INSTALL.md](docs/INSTALL.md):
 
@@ -79,8 +105,8 @@ Developer Mode itself opens a door: while it is on, anyone on your home network 
 You need Node 22, Python 3 with Pillow (`pip install pillow`), and Google Chrome. This has been used on a Mac.
 
 ```sh
-python3 build-home.py out com.local.galleryhome 1.0.0 "Gallery Home"    # the finished Home, in out/
-python3 build-package.py out gallery-home.ipk                           # a package a TV can install
+python3 build-home.py out com.local.galleryhome 1.0.0 "Picturelight"    # the finished Home, in out/
+python3 build-package.py out picturelight.ipk                           # a package a TV can install
 checks/all.sh                                                           # every test that needs no TV, about five minutes
 ```
 

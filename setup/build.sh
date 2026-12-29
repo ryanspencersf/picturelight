@@ -18,11 +18,11 @@ app() { # name, program, id, pages to leave out
 <key>CFBundleExecutable</key><string>$2</string><key>CFBundleIconFile</key><string>icon</string><key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string><key>CFBundleVersion</key><string>1</string><key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSLocalNetworkUsageDescription</key><string>Gallery Home Setup finds your LG TV on your home network and puts Gallery Home on it.</string>
+<key>NSLocalNetworkUsageDescription</key><string>Picturelight Setup finds your LG TV on your home network and puts Picturelight on it.</string>
 </dict></plist>
 P
 }
-app "Gallery Home Setup" SetupApp home.gallery.setup "tv.html tv.js"
-app "Gallery Home Setup Practice" PracticeApp home.gallery.setup.practice ""
-cp "$BIN/PretendShell" "build/Gallery Home Setup Practice.app/Contents/MacOS/"
+app "Picturelight Setup" SetupApp home.gallery.setup "tv.html tv.js"
+app "Picturelight Setup Practice" PracticeApp home.gallery.setup.practice ""
+cp "$BIN/PretendShell" "build/Picturelight Setup Practice.app/Contents/MacOS/"
 du -sh build/*.app

@@ -37,7 +37,9 @@ for(const f of files){const full=path.join(root,f);if(NAMES.test(f)&&f!=='checks
   if(/\.(jpe?g|png|webp)$/i.test(f)&&(b.includes('Exif\0\0')||b.includes('GPSLatitude')))bad.push([f,0,'a picture with camera data']);
   if(text)for(const [why,re,also] of RULES)for(const m of s.matchAll(re))if((!also||also(m[0]))&&f!=='checks/private.js')bad.push([f,s.slice(0,m.index).split('\n').length,why]);
   for(const [why,re] of lookups){if(!text&&!/name|email|account|computer/.test(why))continue;for(const m of s.matchAll(re))bad.push([f,text?s.slice(0,m.index).split('\n').length:0,why])}}
-const jpg=files.filter(f=>/\.(jpe?g|webp)$/i.test(f)&&!/^(setup\/screens\/art|docs\/pictures)\//.test(f));for(const f of jpg)bad.push([f,0,'a photograph outside the folders for paintings and screen pictures']);
+// What the themes draw with. Beside the owner's project it must also be byte for byte what was committed there, so a photo cannot take its place.
+const drawn=f=>{const m=/^(?:design\/)?(art\/(?:edo|folio|luna|terra)\/.+)$/.exec(f);if(!m)return false;if(!owner)return true;try{return cp.execFileSync('git',['-C',owner,'show',(process.env.REV||'HEAD')+':design/'+m[1]],{maxBuffer:3e7,stdio:['ignore','pipe','ignore']}).equals(fs.readFileSync(path.join(root,f)))}catch(e){return false}};
+const jpg=files.filter(f=>/\.(jpe?g|webp)$/i.test(f)&&!/^(setup\/screens\/art|docs\/pictures)\//.test(f)&&!drawn(f));for(const f of jpg)bad.push([f,0,'a photograph outside the folders for paintings and screen pictures']);
 if(!opt.includes('--logos-allowed')&&!opt.includes('--built')){const m=JSON.parse(fs.readFileSync(path.join(root,'tv-src/marks.json')));for(const a of m.apps)if(!a.id.startsWith('com.webos.'))bad.push(['tv-src/marks.json',0,'a company\'s logo'])}
 const lines=[...new Set(bad.map(([f,l,w])=>'  FAIL '+f+(l?':'+l:'')+'  '+w))];if(lines.length)console.log(lines.join('\n'));
 console.log(lines.length?'  '+lines.length+' things to look at':'  ok   nothing private in '+files.length+' files'+(owner?', looked for '+words.length+' of the owner\'s words and '+numbers.length+' positions':''));process.exit(lines.length?1:0);

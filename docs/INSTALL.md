@@ -19,7 +19,7 @@ tools/get-helper.sh    # Clean Your TV's helper, checked to be exactly the right
 setup/build.sh         # makes two apps in setup/build/
 ```
 
-Start with **Gallery Home Setup Practice**, which has a pretend TV beside it and can touch nothing. More in [setup/README.md](../setup/README.md).
+Start with **Picturelight Setup Practice**, which has a pretend TV beside it and can touch nothing. More in [setup/README.md](../setup/README.md).
 
 ## By hand
 

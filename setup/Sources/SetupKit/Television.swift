@@ -113,7 +113,7 @@ public final class Television {
         echo @os; cat /var/run/nyx/os_info.json 2>/dev/null | tr -d '\\n'; echo
         echo @free; df -k /media/developer 2>/dev/null | tail -n 1
         echo @home; [ -d \(Self.apps)/\(packs.home.id) ] && echo here; sum \(Self.apps)/\(packs.home.id)/\(packs.home.proof)
-        echo @helper; [ -d \(Self.apps)/\(packs.helper.id) ] && echo here; sum \(Self.apps)/\(packs.helper.id)/\(packs.helper.proof); [ -f \(Self.apps)/\(packs.helper.id)/GALLERY-HOME.txt ] && echo gallery
+        echo @helper; [ -d \(Self.apps)/\(packs.helper.id) ] && echo here; sum \(Self.apps)/\(packs.helper.id)/\(packs.helper.proof); [ -f \(Self.apps)/\(packs.helper.id)/PICTURELIGHT.txt ] && echo gallery
         echo @others; for a in \(rivals.joined(separator: " ")); do [ -d \(Self.apps)/$a ] && echo $a; done; echo @end
         """, turn: turn)
         guard said.contains("@end") else { throw Trouble("dropped") }

@@ -6,7 +6,13 @@
     {id:'sfumato',name:'Sfumato',line:'Apps rise as the picture softens'},
     {id:'listening',name:'Encore',line:'Back to what you had on last'},
     {id:'pleinair',name:'Plain Air',line:'The sky outside, right now'},
-    {id:'almanac',name:'Almanac',line:'A thought for the day, and where the sun is'}];
+    {id:'almanac',name:'Almanac',line:'A thought for the day, and where the sun is'},
+    {id:'tondo',name:'Tondo',line:'A clock made of today’s sky'},
+    {id:'edo',name:'Edo',line:'A print to match the weather'},
+    {id:'folio',name:'Folio',line:'What is in flower or ripe now'},
+    {id:'luna',name:'Luna',line:'Tonight’s Moon'},
+    {id:'terra',name:'Terra',line:'Earth, with your town in view'},
+    {id:'cabinet',name:'Cabinet',line:'Everything in its own tile'}];
   var css=document.createElement('style');
   css.textContent='#dials .head{display:flex;align-items:flex-start}'+
     '#dials .themes{flex:1;min-width:0;border:0;padding:0;margin:0}'+

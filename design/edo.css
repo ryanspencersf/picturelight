@@ -1,0 +1,11 @@
+/* Edo: a sheet at the left, a list on the print's own color at the right. */
+.edo{font-family:"Shippori Mincho",serif;background:var(--ground)!important;color:var(--tone);--radius:6px;--mark:var(--tone);--plate:var(--tone);--on:var(--ground);transition:background-color 900ms}
+.edo .sheet{left:0;top:0;width:0;height:0;z-index:3;will-change:transform}.edo .near{position:absolute;left:0;top:0;width:704px;transform-origin:0 0;will-change:transform}.edo .pan{position:absolute;left:0;top:0;width:704px;will-change:transform}
+.edo .print{position:absolute;left:0;top:0;width:704px;background-size:100% 100%}
+.edo .title{left:748px;top:70px;display:flex;flex-direction:row-reverse;white-space:nowrap;transition:opacity 220ms}.edo .title b,.edo .title i{writing-mode:vertical-rl;font-style:normal;font-weight:400}.edo .title b{order:2;font-size:52px;line-height:60px;letter-spacing:.14em}.edo .title i{order:1;font-size:23px;line-height:34px;opacity:.72;margin:6px 0 0 10px}
+.edo .when{left:966px;top:72px;font-size:42px;line-height:50px;z-index:2;transition:opacity 220ms}.edo .when .weather{margin-left:20px}
+.edo .doors{right:88px;top:64px;z-index:2}.edo .doors .focus{background:var(--tone);color:var(--ground)}
+.edo .tile .over{background:var(--tone)}
+/* Left alone: the title hangs beside the print and the time goes to the corner. Both fade from one place to the other. */
+@keyframes hung{0%,50%{opacity:0}100%{opacity:1}}.edo.resting .title{transform:translateX(var(--by));animation:hung 2200ms ease-in-out}.edo.resting .when{left:96px;animation:hung 2200ms ease-in-out}
+.edo .edge{left:880px;width:1040px;color:var(--ground)}

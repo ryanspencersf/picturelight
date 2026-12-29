@@ -10,7 +10,7 @@ SNAP=$(mktemp -d); trap 'rm -rf "$SNAP"' EXIT; git archive "${FROM:-HEAD}" | tar
 for p in photos design/home-place.js; do [ -e "$p" ] && cp -R "$p" "$SNAP/$p"; done # private, so never committed
 # Photos the owner has not looked through yet (photos/held.json) stay off the TV until they have.
 [ -e "$SNAP/photos/held.json" ] && python3 -I -c 'import json,sys;r=sys.argv[1]+"/removed.json";g=json.load(open(r));h=json.load(open(sys.argv[1]+"/photos/held.json"));json.dump(g+[x for x in h if x not in g],open(r,"w"))' "$SNAP"
-echo "1. Build"; python3 -I "$SNAP/build-home.py" out $ID "$V" "Gallery Home" || no "it does not build"; rm -rf tv-next; cp -R "$SNAP/out" tv-next
+echo "1. Build"; python3 -I "$SNAP/build-home.py" out $ID "$V" "Picturelight" || no "it does not build"; rm -rf tv-next; cp -R "$SNAP/out" tv-next
 echo "2. Checks"; node checks/lint.js tv-next || no "a check failed"; node checks/words.js design tv-src || no "something people read sounds wrong"
 echo "3. Behavior"; HELPER_IPK="$PWD/home-helper-0.11.22-original.ipk" node "$SNAP/checks/helper-live.js" > "$SNAP/h" 2>&1 || { grep -v "^  ok" "$SNAP/h" | tail -20; no "the helper does not behave"; }; node "$SNAP/checks/test-home.js" out | tee "$SNAP/t" | grep -vE '^  ok'; grep -q '^passed' "$SNAP/t" || no "a test failed"
 node "$SNAP/checks/anything.js" "$SNAP/out" 120 | tee "$SNAP/a" | grep -vE '^  ok'; grep -q '^whole' "$SNAP/a" || no "pressing anything at random broke it"

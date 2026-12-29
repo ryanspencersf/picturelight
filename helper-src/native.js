@@ -1080,7 +1080,8 @@ var pressAwaitingContext = false,
   warmChecking = false,
   warmSource = null,
   warmAttempts = 0;
-var WARM_SETTLE = 600;
+// The app that was opened has the TV to itself first.
+var WARM_SETTLE = 1500;
 var WARM_RETRY = [0, 30000, 120000];
 function warmAllowed() {
   return ready && !stopping && !stopRequested && homeControl.enabled() && powerSettled !== false && !resumeWaitingForActive && lastForeground !== null;
@@ -1304,7 +1305,7 @@ function handOver(id, afterStock) {
       }, function () {});
     });
   }
-  setTimeout(look, 350);
+  setTimeout(look, 150);
 }
 // The Helper's own bus identity is refused this list; the public tool is not.
 function listRunningApps(done) {
@@ -1437,7 +1438,8 @@ function readInputs() {
 // webOS asks its clients before it covers an idle screen with its clock. Show the
 // gallery and decline. If the gallery cannot open, the TV's own screensaver runs.
 var saverWatch = null,
-  saverMisses = 0;
+  saverMisses = 0,
+  saverPress = 0;
 // One bad moment, such as an update going on, is no reason to hand the screen to
 // LG's clock, which then stays. The TV asks again in about two minutes, so ours
 // gets another try. Only after ten in a row, some twenty minutes, is it surely
@@ -1447,8 +1449,10 @@ function saverMissed() {
   saverMisses = 0;
   return true;
 }
-// The page says in its title that its picture is up. If it never does, close it and
-// let the TV's own screensaver have the next turn, so nothing still is left on the panel.
+// The page says in its title that its picture is up. If it never does, that counts as a
+// miss. Home is closed only if its page is there and says nothing sensible, so that it
+// loads afresh; one that is hidden or gone was only left by somebody who picked up the
+// remote, and closing that took Home away from under them.
 // Looked at early as well: someone may end it before the last look, and it was up all the same.
 function checkSaver(last) {
   listLoadedPages(function (pages) {
@@ -1461,10 +1465,16 @@ function checkSaver(last) {
     if (!last) return setTimeout(function () {
       checkSaver(true);
     }, 3500);
+    var broken = pages.some(function (page) {
+      return page.id === 'com.local.galleryhome' && page.title !== 'hidden';
+    });
+    if (saverPress !== homeSequence) return;
     saverMisses++;
     log({
-      event: 'gallery-saver-unseen'
+      event: 'gallery-saver-unseen',
+      broken: broken
     });
+    if (!broken) return;
     cp.execFile('/usr/bin/luna-send-pub', ['-n', '1', 'luna://com.webos.applicationManager/dev/closeByAppId', '{"id":"com.local.galleryhome"}'], {
       timeout: 3000
     }, function () {});
@@ -1575,6 +1585,7 @@ function watchScreenSaver() {
         answer(p.timestamp, !ok && saverMissed());
       }
       homeOver = lastForeground;
+      saverPress = homeSequence;
       openSaver(opened, true);
     });
     subscription.on('cancel', function () {
@@ -2681,9 +2692,10 @@ function checkResumeRetry() {
   function decide(visible) {
     if (visible !== false || !current()) return settle(visible);
     listLoadedPages(function (pages) {
-      settle(Array.isArray(pages) && pages.some(function (page) {
-        return page.id === 'com.local.galleryhome' && /^(up|saver|opening:.*)$/.test(page.title);
-      }));
+      // Still loading counts as there: on a slow TV that takes many seconds. Not knowing is no reason to open it again either.
+      settle(Array.isArray(pages) ? pages.some(function (page) {
+        return page.id === 'com.local.galleryhome' && page.title !== 'hidden';
+      }) : null);
     });
   }
   function settle(visible) {
