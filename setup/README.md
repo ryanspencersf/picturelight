@@ -47,7 +47,7 @@ On the owner's TV this app replaces their Home with the public one, which has no
 - Whether that TV keeps the helper's last words after a restart. The app compares them with how long the TV has been on.
 - The words LG uses on its screens, which change between years.
 
-After three quick presses of Home the helper stays off, and nothing on the TV turns it on again. The done screen sends people back to this app for that. A line in Picturelight's own settings would be better.
+After three quick presses of Home the helper lets go until the TV is next turned on. It watches the power while it waits. Proven on the pretend TV; not yet tried with a real remote.
 
 ## Credit
 

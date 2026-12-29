@@ -69,6 +69,10 @@ class TV{
     /listLaunchPoints|listApps/.test(m.uri)?{returnValue:true,launchPoints:APPS,apps:APPS}:/media.controls/.test(m.uri)?{returnValue:true}:null}
   say(line){if(this.relay)this.relay.stdout.emit('data',line+'\n')}
   press(){this.say('HOME')}
+  // Three quick presses, as the program that reads the remote takes them: it marks the helper as stopped, says so and ends.
+  tripleHome(){for(let i=0;i<3;i++)this.press();fs.writeFileSync(STATE+'/stop-generation','S'+require('crypto').randomBytes(16).toString('hex'));fs.writeFileSync(STATE+'/blocked','stopped',{mode:0o664});this.say('EXIT 27 triple-home');this.relay.die(27,null)}
+  // Off and on, briefly or for long enough that the TV sleeps for real.
+  async offAndOn(kind,o){this.is('Active','Request Power Off');await this.wait(200);this.is('Active Standby');await this.wait(o&&o.brief?1500:60000);if(kind==='Suspend'){this.is('Suspend');this.socketUp=false;this.dropSockets();await this.wait(3000);this.socketUp=true}this.is(kind,'Prepare Power On','on');await this.wait(1000);this.show(LG);await this.wait(2500);this.is('Active');await this.wait(15000)}
   dropSockets(){for(const s of this.sockets.slice())s.terminate()}
   async sleep(kind,o){o=o||{};this.is('Active','Request Power Off');await this.wait(150);this.is('Active','Request Active Standby');await this.wait(150);this.is('Active','Prepare Active Standby','off');this.say('INPUT_WAIT');await this.wait(400);
     if(!o.staysUp)this.leave();this.is('Active Standby');await this.wait(60000);if(kind==='Suspend'){this.is('Suspend');if(o.dropped){this.socketUp=false;this.dropSockets()}await this.wait(3000)}}
@@ -81,11 +85,12 @@ class TV{
 
   /* The bus. */
   call(uri,p,f){const reply=x=>this.later(()=>f&&f({payload:x}),this.replyIn);
-    if(/applicationManager\/launch$/.test(uri)){const l={at:this.now,id:p.id,params:p.params||{},preload:p.preload},no=this.refuse&&this.refuse(l);l.ok=!no;this.launches.push(l);
+    if(/applicationManager\/launch$/.test(uri)){if(p.id==='com.local.nativehome'){this.again=(this.again||0)+1;reply({returnValue:true});this.clock.add(()=>{if(this.ended===null)return this.crashes.push(Error('two helpers at once'));this.helper(p.params,true).catch(e=>{if(e!==GONE)this.crashes.push(e)})},600).kept=true;return}const l={at:this.now,id:p.id,params:p.params||{},preload:p.preload},no=this.refuse&&this.refuse(l);l.ok=!no;this.launches.push(l);
       this.later(()=>{if(!no){if(p.id===HOME)this.enter(l.params);else{this.leave();this.show(p.id)}}if(f)f({payload:no||{returnValue:true}})},this.replyIn);return}
     // This TV refuses the helper's own name the right to close an app; its public tool may.
     if(/closeByAppId$/.test(uri))return reply({returnValue:false,errorCode:-1,errorText:'not permitted'});
     if(/responseScreenSaverRequest$/.test(uri)){this.answers.push(Object.assign({at:this.now},p));return reply({returnValue:true})}
+    if(/nativehome\.service\/disable$/.test(uri))this.startsItself=false;
     if(/nativehome\.service\/status$/.test(uri))return reply({returnValue:true,state:{enabled:true,schema:3,intervalSeconds:30}});
     reply({returnValue:/nativehome\.service|activitymanager/.test(uri)})}
   subscribe(uri){const e=new EventEmitter();e.cancel=()=>{this.savers=this.savers.filter(x=>x!==e)};if(/registerScreenSaverRequest$/.test(uri)){this.savers.push(e);this.later(()=>e.emit('response',{payload:{returnValue:true,subscribed:true}}),20)}return e}
@@ -112,8 +117,10 @@ class TV{
   async setting(method,enabled){fs.writeFileSync(STATE+'/home-request.json',JSON.stringify({id:require('crypto').randomBytes(16).toString('hex'),method,enabled,expires:this.clock.start+this.now+5000}));await this.wait(1000);const r=JSON.parse(fs.readFileSync(STATE+'/home-response.json'));if(r.returnValue!==true)throw Error('the setting was refused: '+JSON.stringify(r))}
 
   /* Starts native.js. Everything outside itself that it asks for is given here, and nothing else is. */
-  async helper(params){fs.rmSync(STATE,{recursive:true,force:true});fs.mkdirSync(STATE);fs.writeFileSync(STATE+'/ssap-key.json','{"key":"pretend"}');fs.writeFileSync(STATE+'/apps.json',JSON.stringify(APPS.map(a=>a.id).filter(i=>i!=='new.app')));
-    [['',0o770],['/ssap-key.json',0o640],['/apps.json',0o644]].forEach(([f,mode])=>{fs.chownSync(STATE+f,process.getuid(),process.getgid());fs.chmodSync(STATE+f,mode)});
+  async helper(params,again){if(!again)this.fresh();this.ended=null;return this.begin(params)}
+  fresh(){fs.rmSync(STATE,{recursive:true,force:true});fs.mkdirSync(STATE);fs.writeFileSync(STATE+'/ssap-key.json','{"key":"pretend"}');fs.writeFileSync(STATE+'/apps.json',JSON.stringify(APPS.map(a=>a.id).filter(i=>i!=='new.app')));
+    [['',0o770],['/ssap-key.json',0o640],['/apps.json',0o644]].forEach(([f,mode])=>{fs.chownSync(STATE+f,process.getuid(),process.getgid());fs.chmodSync(STATE+f,mode)})}
+  async begin(params){
     const tv=this,c=this.clock,made={},T0=c.start,Now=class extends Date{constructor(...a){a.length?super(...a):super(T0+c.now)}static now(){return Math.floor(T0+c.now)}};
     const own={argv:['node','native.js',JSON.stringify(params)],pid:4242,versions:Object.assign({},process.versions,{node:'8.12.0'}),
       hrtime:()=>[Math.floor(c.now/1000),Math.round(c.now%1000*1e6)],on(n,f){tv.on[n]=f},kill(){throw Error('nothing here may be killed')},exit(code){tv.ended=code||0;c.quit();tv.sockets=[];tv.savers=[];tv.relay=null;if(tv.on.exit)tv.on.exit(code);throw GONE}},proc=Object.create(process,Object.keys(own).reduce((a,k)=>(a[k]={value:own[k],writable:true},a),{}));
@@ -199,7 +206,11 @@ await test('Home stays over the app it was opened over, and over one already on 
 /* 5. Home being updated. */
 await test('Home pressed during an update opens as soon as the update is done',{front:'netflix'},async tv=>{const until=tv.now+20000;tv.refuse=()=>tv.now<until?LOCKED:null;tv.press();await tv.wait(30000);const good=tv.since().filter(l=>l.ok);same([good.length,tv.up,tv.page.rested],[1,true,0]);yes(good[0].at-until<=2100,'late by '+(good[0].at-until));yes(tv.did().length<=12,'asked too often: '+tv.did().length)});
 await test('Home pressed again and again during an update does not end the helper',{front:'netflix'},async tv=>{const until=tv.now+20000;tv.refuse=()=>tv.now<until?LOCKED:null;for(let i=0;i<40;i++){tv.press();await tv.wait(500)}await tv.wait(5000);same([tv.ended,tv.relays,tv.up],[null,1,true]);tv.leave();await tv.wait(3000);tv.press();await tv.wait(1000);yes(tv.up,'the next press did nothing')});
-await test('a Home that never opens hands the button back to LG in the end',{front:'netflix',ends:true},async tv=>{tv.refuse=l=>l.id===HOME?LOCKED:null;tv.press();await tv.wait(30000);same(tv.ended,null);await tv.wait(30000);yes(tv.ended!==null,'the helper is still holding the button')});
+await test('a Home that never opens hands the button back to LG in the end',{front:'netflix'},async tv=>{tv.refuse=l=>l.id===HOME?LOCKED:null;tv.press();await tv.wait(30000);same(!!tv.relay,true);await tv.wait(30000);yes(!tv.relay,'the helper is still holding the button')});
+
+await test('Home pressed three times quickly gives the button to LG until the TV is next turned on, however long it was off',{front:'netflix'},async tv=>{for(const [kind,o] of [['Active Standby',{brief:true}],['Active Standby'],['Suspend']]){tv.mark();tv.tripleHome();await tv.wait(600000);same([kind,tv.front,!!tv.relay,tv.again||0],[kind,LG,false,0]);await tv.offAndOn(kind,o);same([kind,tv.ended,!!tv.relay,tv.again],[kind,null,true,1]);tv.again=0;tv.leave();tv.show('netflix');await tv.wait(3000);tv.mark();tv.press();await tv.wait(3000);same([kind,tv.did(),tv.up],[kind,['home'],true])}});
+await test('a Home that would not open is tried again when the TV is next turned on',{front:'netflix'},async tv=>{tv.refuse=l=>l.id===HOME?LOCKED:null;tv.press();await tv.wait(60000);same(!!tv.relay,false,'still holding the button');tv.refuse=null;await tv.offAndOn('Active Standby');same(!!tv.relay,true);tv.press();await tv.wait(3000);yes(tv.up,'Home did not open')});
+await test('a helper that was told to stop stays stopped, also while it stands aside',{front:'netflix',ends:true},async tv=>{tv.tripleHome();await tv.wait(15000);same(tv.ended,null);fs.writeFileSync(STATE+'/control.json','{"cmd":"stop"}');await tv.wait(3000);same(tv.ended,0);same(tv.log().slice(-1)[0].event,'controller-exit');await tv.offAndOn('Active Standby');same([!!tv.relay,tv.again||0],[false,0])});
 
 /* 6. The program that reads the remote, and the websocket. */
 await test('the program that reads the remote dies, or hangs: it is started again and Home works',{front:'netflix'},async tv=>{for(const how of ['dies','hangs']){const n=tv.relays;if(how==='dies'){tv.say('EXIT 20');tv.relay.die(20,null)}else tv.relayDeaf=true;await tv.wait(3500);tv.relayDeaf=false;await tv.wait(3000);same([how,!!tv.relay,tv.ended],[how,true,null]);yes(tv.relays>n,how);tv.leave();tv.mark();tv.press();await tv.wait(1000);same([how,tv.did(),tv.up],[how,['home'],true])}});

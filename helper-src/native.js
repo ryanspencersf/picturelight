@@ -58,7 +58,7 @@ if (!generationCurrent()) process.exit(0);
 function syncStartupInput() {
   if (startupInput && ready && !stopping && !stopRequested) startupInput.set(homeControl.enabled() && !homeControl.keepSource());
 }
-function block(close) {
+function block(close, comesBack) {
   stopScreensaver();
   retirePreparedHome();
   retireRibbon();
@@ -69,7 +69,7 @@ function block(close) {
     storage.retainStop(data);
   } catch (ignore) {}
   invalidatePresentation(close !== false);
-  disableBoot();
+  if (!comesBack) disableBoot();
   if (startupInput) startupInput.set(false);
 }
 // Some TVs deny the service a stat of this state directory (ENOENT), so its boot
@@ -2042,7 +2042,11 @@ function finish(decision) {
       contract: require('./contract-events').runtimeOutcome(code, decision.reportedReason, signal, false)
     });
   }
-  if (decision.block && generationCurrent()) block(!terminalUI);
+  // Home pressed three times, or a Home that would not open, gives the button to LG until the TV is next turned on. It
+  // used to be until someone started the helper by hand, which nothing on the TV can do. See standAside().
+  // A Stop that was asked for still holds.
+  var comesBack = decision.reportedReason === 27 || code === 22 || gaveUp && !stopRequested;
+  if (decision.block && generationCurrent()) block(!terminalUI, comesBack);
   // A signal can replace the OS exit code after the relay reported emergency.
   // Keep the real code/signal above for cleanup policy and diagnostics.
   function end() {
@@ -2058,6 +2062,13 @@ function finish(decision) {
     try {
       fs.unlinkSync(pidPath);
     } catch (e) {}
+    if (comesBack) {
+      try {
+        fs.unlinkSync(data + '/blocked');
+      } catch (e) {}
+      standAside();
+      return;
+    }
     afterBootOff(function () {
       process.exit(decision.exitCode);
     });
@@ -2118,7 +2129,10 @@ function finish(decision) {
   }
   if (decision.cleanup) cleanupRelay(function (ok) {
     relayClean = ok;
-    if (!ok) block(!terminalUI);
+    if (!ok) {
+      comesBack = false;
+      block(!terminalUI);
+    }
     cleaned();
   });else cleaned();
 }
@@ -2472,6 +2486,54 @@ function homeRefused() {
   homeRefusedAt = now;
   return now - homeRefusedFrom < 40000;
 }
+var gaveUp = false;
+// The button is LG's, and this only watches the power. The TV's own power-on start is not enough by itself: it
+// comes after a long sleep, and not when the TV is turned off and on again within minutes.
+function standAside() {
+  var off = false,
+    done = false,
+    watch = null;
+  log({
+    event: 'standing-aside'
+  });
+  function leave(again) {
+    if (done) return;
+    done = true;
+    clearInterval(poll);
+    if (watch) watch.close();
+    if (!again) {
+      // Told to stop, or taken off the TV.
+      block(false);
+      afterBootOff(function () {
+        process.exit(0);
+      });
+      return;
+    }
+    var giveUp = setTimeout(function () {
+      process.exit(0);
+    }, 5000);
+    // The new one can start only when this one is gone, and the TV takes longer than this to open it.
+    service.call('luna://com.webos.applicationManager/launch', {
+      id: 'com.local.nativehome',
+      params: {
+        nativeHomeAuto: true,
+        nativeHomeBoot: true
+      }
+    }, function () {
+      clearTimeout(giveUp);
+      process.exit(0);
+    });
+  }
+  var poll = setInterval(function () {
+    try {
+      if (!fs.existsSync(root + '/native.js') || fs.existsSync(data + '/blocked') || JSON.parse(fs.readFileSync(data + '/control.json', 'utf8')).cmd === 'stop') leave(false);
+    } catch (e) {}
+  }, 500);
+  watch = require('./screen-watch')(data, function () {}, function () {}, function () {}, function (p) {
+    if (p.state !== 'Active') off = true;
+    if (off && (p.state === 'Active' || p.processing === 'Prepare Power On')) leave(true);
+  }, enrollment.savedKey, service);
+}
 function openHome(worker) {
   if (child !== worker || !generationCurrent() || !ready || stopping || worker.exited || worker.watchdogKill || worker.reason !== undefined || !homeControl.enabled() || visitingLG || stopRequested || launching) return;
   dismissedUntil = suppressReturnUntil = 0;
@@ -2496,7 +2558,10 @@ function openHome(worker) {
           setTimeout(function () {
             if (press === homeSequence && child === worker) openHome(worker);
           }, 2000);
-        } else worker.stdin.end();
+        } else {
+          gaveUp = true;
+          worker.stdin.end();
+        }
       }
     } else homeRefusedAt = null;
   });
@@ -2505,13 +2570,42 @@ function openHome(worker) {
 // read again, and neither is needed to open Home. So Home is asked for at the first sign,
 // once each time; the careful way below still follows, and does nothing if Home is up.
 var headStartAt = null,
-  headStartDue = true;
+  headStartDue = true,
+  upAsleep = undefined;
+// Whether Home is up is looked at while the TV falls asleep, when there is time, and not while it wakes, when there is none.
+function lookAsleep() {
+  upAsleep = null;
+  setTimeout(function () {
+    if (stopping || !headStartDue) return;
+    listLoadedPages(function (pages) {
+      if (headStartDue && Array.isArray(pages)) upAsleep = pages.some(function (page) {
+        return page.id === 'com.local.galleryhome' && page.title !== 'hidden';
+      });
+    });
+  }, 700);
+}
+// How long after the first sign of waking Home could be seen, for the log.
+function timeHome(from) {
+  (function look() {
+    listLoadedPages(function (pages) {
+      var ms = Math.round(monotonic() - from);
+      if (stopping) return;
+      if (Array.isArray(pages) && pages.some(function (page) {
+        return page.id === 'com.local.galleryhome' && page.title === 'up';
+      })) log({
+        event: 'home-seen',
+        ms: ms
+      });else if (ms < 4000) setTimeout(look, 100);
+    });
+  })();
+}
 function waking(p) {
   if (/^(Active Standby|Standby|Suspend|Power Off)$/.test(p.state) && p.onOff !== 'on') {
+    if (!headStartDue || upAsleep === undefined) lookAsleep();
     headStartDue = true;
     return false;
   }
-  if (!headStartDue || p.onOff !== 'on' || p.processing !== 'LastInput Ready' && p.processing !== 'Screen On') return false;
+  if (!headStartDue || p.onOff !== 'on' || ['Prepare Power On', 'LastInput Ready', 'Screen On'].indexOf(p.processing) < 0) return false;
   headStartDue = false;
   return true;
 }
@@ -2533,6 +2627,8 @@ function headStart(again) {
     });
     openEarly(again);
   }
+  if (!again) timeHome(wokeAt);
+  if (!again && upAsleep === false) return ask(null);
   setTimeout(ask, 300);
   listLoadedPages(ask);
 }

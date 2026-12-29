@@ -20,7 +20,7 @@ LEAVE = ['design/original', 'design/clock', 'design/directions.html', 'design/ic
 KNOWN = ['.gitignore', 'QUALITY.md', 'ROADMAP.md', 'native.fast.js', 'native.gallery.js', 'native.original.js', 'tv-app', 'upstream', 'site']
 # Written for the public copy. These live here, not in the project, and are kept as they are.
 OURS = ['helper-src/LICENSE.txt', 'README.md', 'LICENSE', 'CREDITS.md', 'ROADMAP.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', '.gitignore', '.github', 'docs',
-        'checks/private.js', 'checks/all.sh', 'tools/publish.sh', 'tools/publish', 'tools/get-helper.sh', 'tools/get-logos.js', 'tools/pictures.sh', 'tools/tv.example.conf']
+        'checks/private.js', 'checks/all.sh', 'tools/publish.sh', 'tools/publish', 'tools/get-helper.sh', 'tools/get-logos.js', 'tools/tv.example.conf']
 within = lambda f, parts: any(f == p or f.startswith(p + '/') for p in parts)
 
 left = set()

@@ -8,7 +8,7 @@ There are no ads, no account and nothing to pay. It goes on without rooting the 
 
 **[Try all twelve themes in your browser](https://rnspencer.com/picturelight/themes/?theme=pleinair)** · [The website](https://rnspencer.com/picturelight/) · [Install](#install)
 
-![Plain Air: evening light over Yosemite Valley](docs/pictures/plain-air.jpg)
+![Plain Air: sunset over the Golden Gate, with a row of apps](docs/pictures/plain-air.jpg)
 
 ## Install
 
@@ -26,55 +26,55 @@ You need an LG TV from 2021 or later (webOS 6 or newer), a Mac on the same home 
 
 **Every four weeks, extend it.** Developer Mode runs out after about 1,000 hours, or six weeks. When it does, LG removes Picturelight and its own Home comes back. Open Developer Mode and choose Extend before then. Nothing in this project can do that for you, and LG could change the rules.
 
-**To go back,** press Home three times quickly, and LG's Home answers again. The setup app can take everything off.
+**To go back,** press Home three times quickly, and LG's Home answers until you next turn the TV on. The setup app takes everything off for good.
 
 ## The themes
 
 **Salon.** Pictures behind, apps in color. Paintings and photographs from museums, NASA and Wikimedia Commons, chosen so that two alike rarely follow each other.
 
-![Salon: Monet's Impression, Sunrise with a row of apps](docs/pictures/salon.jpg)
+![Salon: The Ninth Wave by Ivan Aivazovsky, with two rows of colored apps](docs/pictures/salon.jpg)
 
 **Sfumato.** The picture first. The apps rise as it softens.
 
-![Sfumato: a spiral galaxy with app names over it](docs/pictures/sfumato.jpg)
+![Sfumato: three rows of apps over The Monk by the Sea, softened](docs/pictures/sfumato.jpg)
 
 **Plain Air.** The sky outside, right now: the real Sun, Moon, planets, stars and weather over your own town, or over Yosemite, Cape Town, Mount Fuji and others.
 
 **Encore.** Back to what you had on last.
 
-![Encore: the app opened last, with earlier ones below it](docs/pictures/encore.jpg)
+![Encore: the last app that was on, over the ones before it](docs/pictures/encore.jpg)
 
 **Almanac.** Where today sits in the year.
 
-![Almanac: a line about the season over the curve of the year](docs/pictures/almanac.jpg)
+![Almanac: one sentence over the year drawn as a hill of light](docs/pictures/almanac.jpg)
 
 **Edo.** One of six Hiroshige prints, chosen by your weather and the hour.
 
-![Edo: a woodblock print beside the apps](docs/pictures/edo.jpg)
+![Edo: kites over a street in Edo, with a list of apps on green](docs/pictures/edo.jpg)
 
 **Luna.** Tonight’s Moon, lit as it is right now.
 
-![Luna: the Moon as it is tonight, with the apps](docs/pictures/luna.jpg)
+![Luna: a crescent Moon, with a list of apps in the dark beside it](docs/pictures/luna.jpg)
 
 **Terra.** Earth, with day and night where they really are and your town in view.
 
-![Terra: the Earth, with the apps](docs/pictures/terra.jpg)
+![Terra: Earth with evening crossing America, and a list of apps](docs/pictures/terra.jpg)
 
 **Tondo.** A clock made of today’s sky.
 
-![Tondo: a round clock in the colors of the sky](docs/pictures/tondo.jpg)
+![Tondo: the time inside a ring of today’s sky](docs/pictures/tondo.jpg)
 
 **Folio.** What is in flower or ripe now, from old botanical plates.
 
-![Folio: a botanical plate, with the apps](docs/pictures/folio.jpg)
+![Folio: a pomegranate over a white page of apps](docs/pictures/folio.jpg)
 
 **Cabinet.** The useful things, each in its own tile.
 
-![Cabinet: tiles for the time, the weather and the apps](docs/pictures/cabinet.jpg)
+![Cabinet: a painting, the time, the hours ahead, the Moon and the apps in tiles](docs/pictures/cabinet.jpg)
 
 **Album** is for your own photos, and appears once you have added some.
 
-The pictures above come from the code in this repository, run against a pretend TV. Apps show their names here because company logos are not part of this project; see [Logos](#logos).
+These are the real themes. The apps in the pictures are invented: company logos are not part of this project, and your TV can have them; see [Logos](#logos).
 
 ## Run the simulator on your computer
 

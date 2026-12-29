@@ -10,6 +10,7 @@ What was changed
 - It opens Picturelight instead of Clean Your TV's Home, keeps it ready behind the app being watched, and hands it
   the list of apps.
 - Picturelight stands in for LG's screensaver.
+- After three quick presses of Home, or a Home that would not open, it starts again the next time the TV is turned on.
 - The helper's tile, and its screen after "Pair with this TV", open Picturelight.
 Changed files: native.js, presentation-context.js, resume-policy.js, screen-policy.js, screen-watch.js,
 screensaver-controller.js, screensaver-owner.js, open-pair-screen.js, helper-entry.js.

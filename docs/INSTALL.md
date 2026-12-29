@@ -69,8 +69,8 @@ If the TV already has Clean Your TV, this helper takes the place of its own. If 
 
 ## Getting LG's Home back
 
-- **Right now:** press Home three times quickly. The helper lets go until it is opened again.
-- **For good:** after those three presses, remove both apps on the TV, the helper first, the way you remove any app. The setup app does it for you.
+- **Right now:** press Home three times quickly. The helper lets go until the TV is next turned on.
+- **For good:** after those three presses, and before turning the TV off, remove both apps on the TV, the helper first, the way you remove any app. The setup app does it for you.
 - **Do nothing:** when Developer Mode runs out, both are removed.
 
 ## Your own photos
