@@ -32,8 +32,10 @@ if(owner){const read=f=>{try{const s=fs.readFileSync(path.join(owner,f),'utf8');
 }
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); // whole words, except a family name, which also hides inside web addresses
 const lookups=words.map(([k,w])=>[k,new RegExp('(?<![A-Za-z])'+esc(w)+'(?![a-z])','gi')]).concat([...new Set(family)].filter(n=>n.length>4).map(n=>['the owner\'s family name',new RegExp(esc(n),'gi')]),numbers.map(n=>['the owner\'s position',new RegExp('(?<![\\d.])'+esc(n)+'\\d*','g')]));
+// The project's own two addresses hold the owner's name, and are public because the owner chose so. Nothing else that holds it is.
+const OPEN=/github\.com\/[r]yanspence[r]sf\/picturelight|rnspence[r]\.com\/picturelight/g;
 for(const f of files){const full=path.join(root,f);if(NAMES.test(f)&&f!=='checks/private.js')bad.push([f,0,'a private file']);
-  const b=fs.readFileSync(full),text=!b.slice(0,8000).includes(0),s=text?b.toString('utf8'):b.toString('latin1');
+  const b=fs.readFileSync(full),text=!b.slice(0,8000).includes(0),s=(text?b.toString('utf8'):b.toString('latin1')).replace(OPEN,m=>' '.repeat(m.length));
   if(/\.(jpe?g|png|webp)$/i.test(f)&&(b.includes('Exif\0\0')||b.includes('GPSLatitude')))bad.push([f,0,'a picture with camera data']);
   if(text)for(const [why,re,also] of RULES)for(const m of s.matchAll(re))if((!also||also(m[0]))&&f!=='checks/private.js')bad.push([f,s.slice(0,m.index).split('\n').length,why]);
   for(const [why,re] of lookups){if(!text&&!/name|email|account|computer/.test(why))continue;for(const m of s.matchAll(re))bad.push([f,text?s.slice(0,m.index).split('\n').length:0,why])}}

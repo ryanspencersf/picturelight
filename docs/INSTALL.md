@@ -12,18 +12,32 @@ It takes two packages: **Home**, the screen itself, and **the helper**, which he
 
 ## The setup app, on a Mac
 
-It finds the TV, checks it, installs both packages, and can take everything off again. It has not been used on a real TV yet, so the first few people are testing it. It needs a Mac with Xcode.
+It finds the TV, checks it, installs both packages, and can take everything off again. It has not been used on a real TV yet, so the first few people are testing it. It needs macOS 12 or later.
+
+1. Download `Picturelight-Setup.zip` from [the latest release](https://github.com/ryanspencersf/picturelight/releases/latest) and open it.
+2. Open **Picturelight Setup**. The first time, macOS says that it does not know who made it. Go to System Settings, Privacy & Security, press **Open Anyway**, and open it again.
+3. Allow it to find devices on your network when macOS asks.
+4. Choose your TV, type the six characters, and follow along.
+
+To see the whole thing without a TV, download `Picturelight-Setup-Practice.zip`. It has a pretend TV beside it and can touch nothing.
+
+To build both yourself, with Xcode:
 
 ```sh
 tools/get-helper.sh    # Clean Your TV's helper, checked to be exactly the right one
 setup/build.sh         # makes two apps in setup/build/
 ```
 
-Start with **Picturelight Setup Practice**, which has a pretend TV beside it and can touch nothing. More in [setup/README.md](../setup/README.md).
-
 ## By hand
 
-These are the commands used on the one TV so far. They need a Mac or Linux, `ssh`, Python 3, and Node.
+These are the commands used on the one TV so far. They need a Mac or Linux, `ssh` and `curl`.
+
+First copy this project to your computer:
+
+```sh
+git clone https://github.com/ryanspencersf/picturelight.git
+cd picturelight
+```
 
 1. Fetch the TV's key while Key Server is on, and give it the passphrase when you use it. Put your TV's address in place of `192.168.1.20`:
 
@@ -34,7 +48,7 @@ These are the commands used on the one TV so far. They need a Mac or Linux, `ssh
    tools/tv "echo The TV answers"
    ```
 
-2. Make the packages. This needs a commit, because it packs the last one:
+2. Download `picturelight.ipk` and `home-helper.ipk` from [the latest release](https://github.com/ryanspencersf/picturelight/releases/latest) into a folder called `out-packages`. Or make them yourself, which needs Python 3 with Pillow, and Node:
 
    ```sh
    tools/get-helper.sh
@@ -44,7 +58,7 @@ These are the commands used on the one TV so far. They need a Mac or Linux, `ssh
 3. Put Home on first. Until the helper runs, nothing about the Home button changes:
 
    ```sh
-   tools/install.sh out-packages/gallery-home.ipk com.local.galleryhome
+   tools/install.sh out-packages/picturelight.ipk com.local.galleryhome
    tools/install.sh out-packages/home-helper.ipk com.local.nativehome
    ```
 

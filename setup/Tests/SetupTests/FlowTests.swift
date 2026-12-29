@@ -247,7 +247,7 @@ final class FlowTests: XCTestCase {
     func testTownIsEasyToSkip() throws { try open(); toPress(); flow.act("home-yes"); flow.act("town"); flow.act("town-search", "Nowhere"); problem("town-not-found"); flow.act("done"); screen("done"); XCTAssertNil(vault.town); rest(0.5); XCTAssertEqual(tv.now.townLaunches, 0) }
     func testDamagedPackageIsNotSent() throws {
         try open(); let copy = tv.root.appendingPathComponent("packages"); try FileManager.default.copyItem(at: Self.packages, to: copy)
-        try Data("x".utf8).write(to: copy.appendingPathComponent("gallery-home.ipk")); flow = Flow(net: Net(tv.ports), vault: vault, packages: copy)
+        try Data("x".utf8).write(to: copy.appendingPathComponent("picturelight.ipk")); flow = Flow(net: Net(tv.ports), vault: vault, packages: copy)
         toCheck(); screen("check"); flow.act("install"); problem("packages-missing"); XCTAssertFalse(tv.now.hasHome)
     }
 }

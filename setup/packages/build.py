@@ -98,7 +98,7 @@ def main():
         lint = subprocess.run(['node', snap + '/checks/lint.js', snap + '/public'], capture_output=True, text=True) if shutil.which('node') else None
         if lint and lint.returncode: sys.exit('NOT BUILT. ' + lint.stdout)
         home = pack(files, ('Package: %s\nVersion: %s\nArchitecture: all\nMaintainer: Picturelight\nDescription: Picturelight\n' % (HOME, version)).encode())
-        a = describe(files, home, 'gallery-home.ipk', HOME, 'home.js', version)
+        a = describe(files, home, 'picturelight.ipk', HOME, 'home.js', version)
 
         base = read(BASE)
         if sha(base) != BASE_SHA: sys.exit('NOT BUILT. The original helper is not the one this was written for.')

@@ -2,11 +2,31 @@
 
 *A picture light is the small lamp above a painting.*
 
-A different Home screen for LG televisions. Press Home, and instead of rows of advertising you get a painting, the sky outside, or what you had on last, with your apps and devices along the bottom. When the TV is left alone, the picture stays.
+A different home screen for LG televisions. Press Home, and instead of rows of advertising you get a painting, the sky outside, or what you had on last, with your apps and devices along the bottom. When the TV is left alone, the picture stays.
 
 There are no ads, no account and nothing to pay. It goes on without rooting the TV, and it can be taken off again.
 
-**This is early.** It has run on one television. Read [what is not proven](#what-is-not-proven) before you put it on yours.
+**[Try all twelve themes in your browser](https://rnspencer.com/picturelight/themes/?theme=pleinair)** · [The website](https://rnspencer.com/picturelight/) · [Install](#install)
+
+![Plain Air: evening light over Yosemite Valley](docs/pictures/plain-air.jpg)
+
+## Install
+
+**This is early.** It has run on one television, an LG G1 from 2021. The setup app has passed its tests on a pretend TV, and nobody has used it on a real one yet. Read [what is not proven](#what-is-not-proven) first.
+
+You need an LG TV from 2021 or later (webOS 6 or newer), a Mac on the same home network, and a free LG account.
+
+1. **On the TV,** get LG's app **Developer Mode** from its store and sign in with an account from [LG's developer site](https://webostv.developer.lge.com/). Turn on **Dev Mode Status**. The TV restarts.
+2. **On the TV,** open Developer Mode again and turn on **Key Server**. Leave the six characters on the screen.
+3. **On the Mac,** download **[Picturelight-Setup.zip](https://github.com/ryanspencersf/picturelight/releases/latest)** and open it. The first time, macOS stops it: go to System Settings, Privacy & Security, and press **Open Anyway**.
+4. Follow the app. It finds the TV, shows what it found, and asks before it changes anything.
+5. Press Home.
+
+[The same steps with pictures](https://rnspencer.com/picturelight/guide.html) · [Without a Mac, or by hand](docs/INSTALL.md#by-hand)
+
+**Every four weeks, extend it.** Developer Mode runs out after about 1,000 hours, or six weeks. When it does, LG removes Picturelight and its own Home comes back. Open Developer Mode and choose Extend before then. Nothing in this project can do that for you, and LG could change the rules.
+
+**To go back,** press Home three times quickly, and LG's Home answers again. The setup app can take everything off.
 
 ## The themes
 
@@ -19,8 +39,6 @@ There are no ads, no account and nothing to pay. It goes on without rooting the 
 ![Sfumato: a spiral galaxy with app names over it](docs/pictures/sfumato.jpg)
 
 **Plain Air.** The sky outside, right now: the real Sun, Moon, planets, stars and weather over your own town, or over Yosemite, Cape Town, Mount Fuji and others.
-
-![Plain Air: evening light over Yosemite Valley](docs/pictures/plain-air.jpg)
 
 **Encore.** Back to what you had on last.
 
@@ -58,11 +76,13 @@ There are no ads, no account and nothing to pay. It goes on without rooting the 
 
 The pictures above come from the code in this repository, run against a pretend TV. Apps show their names here because company logos are not part of this project; see [Logos](#logos).
 
-## Try it now, without a TV
+## Run the simulator on your computer
 
 You need [Node](https://nodejs.org) 22 or later. There is nothing else to install.
 
 ```sh
+git clone https://github.com/ryanspencersf/picturelight.git
+cd picturelight
 node serve.js          # then open http://localhost:4173
 ```
 
@@ -71,19 +91,6 @@ Arrows move, Enter opens, holding Enter lets you move or hide an app, and Esc go
 ## What it runs on
 
 Tried on **one TV: an LG OLED G1 from 2021, with webOS 6**. Other sets from 2021 or later should be able to run it, but nobody has checked. [Which televisions](COMPATIBILITY.md) says what we expect from each year, and [Televisions people have tried](docs/TELEVISIONS.md) is where your result belongs.
-
-## Put it on your TV
-
-LG lets people add their own apps with something it calls **Developer Mode**. It is free and needs an LG account.
-
-**Developer Mode runs out.** People report about 1,000 hours, or six weeks. When it ends, LG removes Picturelight and its own Home comes back. To keep it, open LG's Developer Mode app every few weeks and choose Extend. Nothing in this project can do that for you, and LG could change the rules.
-
-There are two ways, both described in [docs/INSTALL.md](docs/INSTALL.md):
-
-- **The setup app for Mac**, which goes one step at a time and can undo everything. You build it yourself for now. It passes its tests against a pretend TV and **has not yet been used on a real one**.
-- **By hand**, with a terminal. This is how the one TV got it.
-
-To get LG's Home back at any moment, **press Home three times quickly**.
 
 ## What it sends, and to whom
 
@@ -131,7 +138,6 @@ checks/all.sh                                                           # every 
 - The effect on long films and heavy games. Home stays loaded in the background, and that takes memory.
 - Infrared remotes and other brands' remotes. LG's pointer remote is the one that was used.
 - The parts marked "not in Home yet" above, which have only met a pretend TV.
-- The tests on Linux, until they have run there once.
 
 ## Logos
 

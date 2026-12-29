@@ -25,4 +25,6 @@ P
 app "Picturelight Setup" SetupApp home.gallery.setup "tv.html tv.js"
 app "Picturelight Setup Practice" PracticeApp home.gallery.setup.practice ""
 cp "$BIN/PretendShell" "build/Picturelight Setup Practice.app/Contents/MacOS/"
+# Sealed whole, so that a downloaded copy is only from an unknown developer to macOS, and not damaged.
+for a in build/*.app; do codesign --force --deep -s - "$a" && codesign --verify --deep --strict "$a"; done
 du -sh build/*.app
