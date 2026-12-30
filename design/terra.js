@@ -31,9 +31,10 @@
   function light(g,ms){return sun(ms,side()[1],g.v.from)}
   // The globe beside the apps is drawn once, with the newest clouds, and kept as a picture. The clouds come in softly if they were not there yet.
   function lay(g,then){var mine=++g.busy;function gone(){return mine!==g.busy||!g.canvas.width||H.name!=='terra'||far}
-    Air.load(g.v,'art/terra/'+side()[0]+g.v.at+'/',STRIPS).then(function(){if(gone())return;var x=g.canvas.getContext('2d',{alpha:false}),ms=Date.now();
+    Air.load(g.v,'art/terra/'+side()[0]+g.v.at+'/',STRIPS).then(function(){if(gone()){if(mine===g.busy)g.drawn=0;return}var x=g.canvas.getContext('2d',{alpha:false}),ms=Date.now();
       function print(much){if(gone()||!Air.paint(g.v,light(g,ms),last===null?null:key(last),null,0,much))return false;x.drawImage(Air.canvas,0,0);return true}
-      if(!g.up){print(0);g.up=true;if(then)then()}
+      // Whoever draws it first also shows it: the weather may ask for it again before the first asking is done.
+      if(!g.up){print(0);g.up=true;show(g);if(then)then()}
       return Air.newest().catch(function(){return 0}).then(function(t){last=t;return Air.cover(t,Air.W)}).then(function(){if(gone())return;var n=0;if(g.clouded){print(1);Air.end();return}(function more(){if(!print(Math.min(1,++n/24)))return;if(n<24)return requestAnimationFrame(more);g.clouded=true;Air.end()})()},function(){print(0);Air.end()})}).catch(function(){g.drawn=0})}
   /* From orbit. First as it is now. Then, once the last day of clouds has come, that day passes in a little over a minute: the clouds move, night crosses,
      cities light up and go out, and it comes to rest at this moment, with the clouds as fine as they can be had. A while later it does so again. */
